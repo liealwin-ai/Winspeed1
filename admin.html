@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin Website — Winspeed</title>
+<link rel="icon" type="image/png" href="image/logo_winspeed.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="cms/cms-config.js"></script>
+<script src="cms/supabase.min.js"></script>
+<style>
+  :root{
+    --navy-950:#071b2e; --navy-900:#0b2a45; --navy-800:#123a5c; --cyan-500:#2fb6d9; --cyan-100:#e4f7fc;
+    --red-600:#c8202a; --red-700:#9f161f; --green-600:#1f8a4c; --amber-100:#fff4d6;
+    --gray-50:#fafbfc; --gray-100:#f5f7f9; --gray-200:#e9edf1; --gray-300:#d7dee4; --gray-500:#8a97a3; --gray-700:#546270; --ink:#0d1b28;
+    --r:6px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:'Inter',system-ui,sans-serif; color:var(--ink); background:var(--gray-100); font-size:14px; line-height:1.5;}
+  button,input,select,textarea{font:inherit; color:inherit;}
+  a{color:var(--navy-800);}
+  [hidden]{display:none !important;}
+
+  .btn{display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:var(--r); border:1px solid var(--gray-300); background:#fff; cursor:pointer; font-weight:600; font-size:13.5px; white-space:nowrap;}
+  .btn:hover{border-color:var(--gray-500);}
+  .btn:disabled{opacity:.55; cursor:default;}
+  .btn-primary{background:var(--red-600); border-color:var(--red-600); color:#fff;}
+  .btn-primary:hover{background:var(--red-700); border-color:var(--red-700);}
+  .btn-navy{background:var(--navy-900); border-color:var(--navy-900); color:#fff;}
+  .btn-ghost{background:transparent; border-color:transparent;}
+  .btn-ghost:hover{background:var(--gray-200); border-color:transparent;}
+  .btn-danger{color:var(--red-600);}
+  .btn-sm{padding:5px 9px; font-size:12.5px;}
+  .icon-btn{width:30px; height:30px; padding:0; justify-content:center;}
+
+  input[type=text], input[type=email], input[type=password], input[type=url], select, textarea{
+    width:100%; padding:9px 11px; border:1px solid var(--gray-300); border-radius:var(--r); background:#fff; outline:none;}
+  input:focus, select:focus, textarea:focus, .rich:focus{border-color:var(--cyan-500); box-shadow:0 0 0 3px rgba(47,182,217,.18);}
+  textarea{resize:vertical; min-height:80px;}
+  label.f{display:block; font-weight:600; font-size:12.5px; color:var(--gray-700); margin:14px 0 6px;}
+  .hint{font-size:12px; color:var(--gray-500); margin-top:4px;}
+
+  /* login */
+  .login-wrap{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:linear-gradient(135deg,var(--navy-950),var(--navy-800));}
+  .login-card{background:#fff; width:100%; max-width:380px; border-radius:10px; padding:32px; box-shadow:0 30px 60px -20px rgba(0,0,0,.5);}
+  .login-card img{height:36px; margin-bottom:18px;}
+  .login-card h1{font-size:20px; margin:0 0 4px;}
+  .login-card p.sub{color:var(--gray-700); margin:0 0 8px;}
+  .login-card .btn{width:100%; justify-content:center; margin-top:18px; padding:11px;}
+  .linkish{background:none; border:none; color:var(--navy-800); text-decoration:underline; cursor:pointer; padding:0; font-size:13px;}
+  .msg{margin-top:14px; padding:10px 12px; border-radius:var(--r); font-size:13px;}
+  .msg.err{background:#fdecec; color:var(--red-700);}
+  .msg.ok{background:#e8f6ee; color:var(--green-600);}
+
+  /* app shell */
+  .top{position:sticky; top:0; z-index:20; background:var(--navy-950); color:#fff; display:flex; align-items:center; gap:16px; padding:10px 20px;}
+  .top img{height:28px; background:#fff; padding:3px 6px; border-radius:4px;}
+  .top .title{font-weight:700;}
+  .top .spacer{flex:1;}
+  .top .who{font-size:12.5px; color:#9fb6c9;}
+  .top .btn{background:transparent; color:#fff; border-color:rgba(255,255,255,.3);}
+  .top .btn:hover{border-color:#fff;}
+  .layout{display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 50px);}
+  .side{background:#fff; border-right:1px solid var(--gray-200); padding:16px 10px;}
+  .side button{display:block; width:100%; text-align:left; padding:10px 12px; border:none; background:none; border-radius:var(--r); font-weight:600; cursor:pointer; color:var(--gray-700); margin-bottom:2px;}
+  .side button:hover{background:var(--gray-100);}
+  .side button.active{background:var(--cyan-100); color:var(--navy-900);}
+  .side .sep{height:1px; background:var(--gray-200); margin:12px 6px;}
+  .side .help{font-size:12px; color:var(--gray-500); padding:6px 12px;}
+  main{padding:24px 28px 120px; max-width:1100px; width:100%;}
+  main h2{margin:0 0 4px; font-size:22px;}
+  main .lead{color:var(--gray-700); margin:0 0 20px;}
+
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px;}
+  .chip{padding:7px 12px; border-radius:20px; border:1px solid var(--gray-300); background:#fff; cursor:pointer; font-weight:600; font-size:13px;}
+  .chip.active{background:var(--navy-900); border-color:var(--navy-900); color:#fff;}
+  .chip .dot{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--red-600); margin-left:6px; vertical-align:middle;}
+
+  .card{background:#fff; border:1px solid var(--gray-200); border-radius:8px; padding:16px 18px; margin-bottom:12px;}
+  .card.dirty{border-color:var(--cyan-500); box-shadow:0 0 0 2px rgba(47,182,217,.15);}
+  .field-head{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+  .field-head .lbl{font-weight:700; font-size:12.5px; color:var(--gray-700); text-transform:uppercase; letter-spacing:.03em;}
+  .field-head .key{font-size:11px; color:var(--gray-500); font-family:ui-monospace,monospace;}
+  .field-head .spacer{flex:1;}
+  .rich{min-height:40px; padding:9px 11px; border:1px solid var(--gray-300); border-radius:var(--r); background:#fff; outline:none; white-space:normal;}
+  .rich em{color:var(--cyan-500); font-style:normal;}
+  .rich .dot{display:none;}
+  .href-row{display:flex; align-items:center; gap:8px; margin-top:8px;}
+  .href-row span{font-size:12px; color:var(--gray-500); white-space:nowrap;}
+  .img-field{display:flex; gap:16px; align-items:flex-start;}
+  .thumb{width:160px; height:110px; border-radius:var(--r); border:1px solid var(--gray-200); background:var(--gray-100) center/contain no-repeat; flex-shrink:0;}
+  .thumb.sm{width:88px; height:64px;}
+
+  .savebar{position:fixed; left:220px; right:0; bottom:0; z-index:30; background:var(--navy-900); color:#fff; padding:12px 28px; display:flex; align-items:center; gap:12px; box-shadow:0 -8px 24px rgba(0,0,0,.15);}
+  .savebar .spacer{flex:1;}
+  .savebar .btn-ghost{color:#fff;}
+  .savebar .btn-ghost:hover{background:rgba(255,255,255,.1);}
+
+  /* lists */
+  .row{display:flex; align-items:center; gap:14px; background:#fff; border:1px solid var(--gray-200); border-radius:8px; padding:10px 12px; margin-bottom:8px;}
+  .row .info{flex:1; min-width:0;}
+  .row .info b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .row .info small{color:var(--gray-500);}
+  .row.hidden-item{opacity:.55;}
+  .badge{display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; background:var(--gray-200); color:var(--gray-700);}
+  .badge.off{background:var(--amber-100); color:#8a6100;}
+  .toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px;}
+  .toolbar .spacer{flex:1;}
+  .empty{padding:30px; text-align:center; color:var(--gray-500); background:#fff; border:1px dashed var(--gray-300); border-radius:8px;}
+
+  .items-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px;}
+  .item-card{background:#fff; border:1px solid var(--gray-200); border-radius:8px; overflow:hidden; display:flex; flex-direction:column;}
+  .item-card.hidden-item{opacity:.55;}
+  .item-card .thumb{width:100%; height:120px; border:none; border-radius:0; border-bottom:1px solid var(--gray-200);}
+  .item-card .body{padding:10px; display:flex; flex-direction:column; gap:6px; flex:1;}
+  .item-card .body input, .item-card .body textarea{padding:6px 8px; font-size:13px;}
+  .item-card .body textarea{min-height:54px;}
+  .item-card .acts{display:flex; gap:4px; padding:8px 10px; border-top:1px solid var(--gray-200); align-items:center;}
+  .item-card .acts .spacer{flex:1;}
+
+  /* drawer */
+  .overlay{position:fixed; inset:0; background:rgba(7,27,46,.45); z-index:40;}
+  .drawer{position:fixed; top:0; right:0; bottom:0; width:min(640px,100%); background:#fff; z-index:41; display:flex; flex-direction:column; box-shadow:-20px 0 40px rgba(0,0,0,.2);}
+  .drawer header{padding:16px 22px; border-bottom:1px solid var(--gray-200); display:flex; align-items:center; gap:10px;}
+  .drawer header h3{margin:0; font-size:17px; flex:1;}
+  .drawer .content{padding:4px 22px 24px; overflow:auto; flex:1;}
+  .drawer footer{padding:14px 22px; border-top:1px solid var(--gray-200); display:flex; gap:10px; justify-content:flex-end;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:0 14px;}
+  .spec-row{display:grid; grid-template-columns:1fr 1.4fr auto auto auto; gap:6px; margin-bottom:6px;}
+  .spec-row input, .spec-row textarea{padding:7px 9px; min-height:36px;}
+  .check{display:flex; align-items:center; gap:8px; margin-top:16px; font-weight:600;}
+
+  .toast{position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:var(--r); z-index:60; font-weight:600; box-shadow:0 10px 30px rgba(0,0,0,.25);}
+  .toast.err{background:var(--red-600);}
+  .loading{padding:40px; text-align:center; color:var(--gray-500);}
+
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr;}
+    .side{display:flex; overflow-x:auto; padding:8px; border-right:none; border-bottom:1px solid var(--gray-200);}
+    .side button{width:auto; white-space:nowrap;}
+    .side .sep, .side .help{display:none;}
+    .savebar{left:0;}
+    main{padding:18px 16px 120px;}
+    .grid2{grid-template-columns:1fr;}
+    .top .who{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= LOGIN ======================= -->
+<div class="login-wrap" id="loginView" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <img src="image/logo_winspeed.png" alt="Winspeed">
+    <h1 id="loginTitle">Masuk Admin</h1>
+    <p class="sub" id="loginSub">Kelola isi website Winspeed.</p>
+    <label class="f" for="email">Email</label>
+    <input type="email" id="email" required autocomplete="username">
+    <div id="pwWrap">
+      <label class="f" for="password">Password</label>
+      <input type="password" id="password" required autocomplete="current-password" minlength="8">
+    </div>
+    <button class="btn btn-primary" type="submit" id="loginBtn">Masuk</button>
+    <div style="display:flex; justify-content:space-between; margin-top:14px;">
+      <button type="button" class="linkish" id="toForgot">Lupa password?</button>
+      <button type="button" class="linkish" id="toSignup">Aktivasi akun admin</button>
+    </div>
+    <button type="button" class="linkish" id="toLogin" hidden style="margin-top:14px;">&larr; Kembali ke login</button>
+    <div id="loginMsg" class="msg" hidden></div>
+  </form>
+</div>
+
+<!-- ======================= NEW PASSWORD (after reset link) ======================= -->
+<div class="login-wrap" id="resetView" hidden>
+  <form class="login-card" id="resetForm">
+    <img src="image/logo_winspeed.png" alt="Winspeed">
+    <h1>Buat password baru</h1>
+    <label class="f" for="newPw">Password baru (min. 8 karakter)</label>
+    <input type="password" id="newPw" required minlength="8" autocomplete="new-password">
+    <button class="btn btn-primary" type="submit">Simpan password</button>
+    <div id="resetMsg" class="msg" hidden></div>
+  </form>
+</div>
+
+<!-- ======================= NOT ADMIN ======================= -->
+<div class="login-wrap" id="denyView" hidden>
+  <div class="login-card">
+    <img src="image/logo_winspeed.png" alt="Winspeed">
+    <h1>Akses ditolak</h1>
+    <p class="sub">Akun <b id="denyEmail"></b> belum terdaftar sebagai admin website. Minta pemilik website menambahkan email ini.</p>
+    <button class="btn btn-navy" id="denyLogout">Keluar</button>
+  </div>
+</div>
+
+<!-- ======================= APP ======================= -->
+<div id="appView" hidden>
+  <div class="top">
+    <img src="image/logo_winspeed.png" alt="Winspeed">
+    <span class="title">Admin Website</span>
+    <span class="spacer"></span>
+    <span class="who" id="whoami"></span>
+    <a class="btn btn-sm" href="index.html" target="_blank" rel="noopener">Lihat website &nearr;</a>
+    <button class="btn btn-sm" id="logoutBtn">Keluar</button>
+  </div>
+  <div class="layout">
+    <nav class="side" id="sideNav">
+      <button data-view="text" class="active">Teks &amp; Gambar Halaman</button>
+      <button data-view="products">Produk</button>
+      <button data-view="categories">Kategori Produk</button>
+      <button data-view="items">Logo, Project &amp; Galeri</button>
+      <div class="sep"></div>
+      <div class="help">Perubahan langsung tampil di website setelah disimpan. Muat ulang website untuk melihatnya.</div>
+    </nav>
+    <main id="main"><div class="loading">Memuat…</div></main>
+  </div>
+</div>
+
+<div class="savebar" id="saveBar" hidden>
+  <span id="saveCount"></span>
+  <span class="spacer"></span>
+  <button class="btn btn-ghost" id="discardBtn">Batalkan</button>
+  <button class="btn btn-primary" id="saveBtn">Simpan perubahan</button>
+</div>
+
+<div id="drawerHost"></div>
+
+<script>
+(function () {
+  "use strict";
+  var CFG = window.WINSPEED_CMS;
+  var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------------- utils ---------------- */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function toast(msg, isErr) {
+    var t = document.createElement("div");
+    t.className = "toast" + (isErr ? " err" : "");
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, isErr ? 5000 : 2200);
+  }
+  function errMsg(e) {
+    var m = (e && (e.message || e.error_description)) || String(e);
+    if (/row-level security|permission denied/i.test(m)) return "Tidak punya izin. Pastikan akun Anda terdaftar sebagai admin.";
+    if (/Failed to fetch|NetworkError/i.test(m)) return "Tidak bisa terhubung ke server. Periksa koneksi internet.";
+    return m;
+  }
+  function imgUrl(u) { return u ? String(u).replace(/'/g, "%27") : ""; }
+  function slugify(s) {
+    return String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "kategori";
+  }
+  var ALLOWED = { EM: 1, STRONG: 1, B: 1, I: 1, U: 1, BR: 1, SPAN: 1, A: 1, SMALL: 1, SUP: 1, SUB: 1 };
+  var DROP = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, TEMPLATE: 1, NOSCRIPT: 1, SVG: 1, MATH: 1 };
+  function cleanHtml(html) {
+    var t = document.createElement("template");
+    t.innerHTML = html;
+    (function clean(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) {
+          if (n.tagName === "DIV" || n.tagName === "P") {          // Enter in contenteditable -> line break
+            if (n.previousSibling) n.parentNode.insertBefore(document.createElement("br"), n);
+          }
+          if (n.tagName === "I") {                                  // italic button -> <em>
+            var em = document.createElement("em");
+            while (n.firstChild) em.appendChild(n.firstChild);
+            n.parentNode.replaceChild(em, n); n = em;
+          }
+          if (DROP[n.tagName]) { n.remove(); return; }
+          if (!ALLOWED[n.tagName]) {
+            clean(n);
+            while (n.firstChild) n.parentNode.insertBefore(n.firstChild, n);
+            n.remove(); return;
+          }
+          Array.prototype.slice.call(n.attributes).forEach(function (a) {
+            if (!(a.name === "class" || (n.tagName === "A" && a.name === "href"))) n.removeAttribute(a.name);
+          });
+          clean(n);
+        } else if (n.nodeType !== 3) n.remove();
+      });
+    })(t.content);
+    return t.innerHTML.replace(/(<br>\s*)+$/, "").trim();
+  }
+  function confirmBox(msg) { return window.confirm(msg); }
+
+  /* ---------------- image upload (auto-shrinks big photos) ---------------- */
+  function shrink(file) {
+    return new Promise(function (resolve) {
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1.2 * 1024 * 1024) return resolve(file);
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var max = 2000, s = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) {
+          resolve(b && b.size < file.size ? new File([b], file.name.replace(/\.\w+$/, "") + ".webp", { type: "image/webp" }) : file);
+        }, "image/webp", 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+  function pickImage() {
+    return new Promise(function (resolve) {
+      var inp = document.createElement("input");
+      inp.type = "file"; inp.accept = "image/png,image/jpeg,image/webp,image/gif,image/avif";
+      inp.onchange = function () { resolve(inp.files && inp.files[0]); };
+      inp.click();
+    });
+  }
+  async function uploadImage() {
+    var file = await pickImage();
+    if (!file) return null;
+    toast("Mengunggah gambar…");
+    file = await shrink(file);
+    if (file.size > 5 * 1024 * 1024) { toast("Gambar terlalu besar (maks. 5 MB).", true); return null; }
+    var name = Date.now() + "-" + slugify(file.name.replace(/\.\w+$/, "")) + "." + (file.name.split(".").pop() || "jpg").toLowerCase();
+    var r = await sb.storage.from(CFG.bucket).upload("uploads/" + name, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
+    if (r.error) { toast("Gagal mengunggah: " + errMsg(r.error), true); return null; }
+    return sb.storage.from(CFG.bucket).getPublicUrl("uploads/" + name).data.publicUrl;
+  }
+
+  /* ======================= AUTH ======================= */
+  var loginMode = "login"; // login | forgot | signup
+  function setLoginMode(m) {
+    loginMode = m;
+    $("#loginTitle").textContent = { login: "Masuk Admin", forgot: "Lupa password", signup: "Aktivasi akun admin" }[m];
+    $("#loginSub").textContent = {
+      login: "Kelola isi website Winspeed.",
+      forgot: "Kami kirim link untuk membuat password baru ke email Anda.",
+      signup: "Untuk pertama kali: buat password untuk email admin yang sudah didaftarkan."
+    }[m];
+    $("#pwWrap").hidden = m === "forgot";
+    $("#password").required = m !== "forgot";
+    $("#password").autocomplete = m === "signup" ? "new-password" : "current-password";
+    $("#loginBtn").textContent = { login: "Masuk", forgot: "Kirim link", signup: "Aktifkan akun" }[m];
+    $("#toForgot").parentNode.hidden = m !== "login";
+    $("#toLogin").hidden = m === "login";
+    $("#loginMsg").hidden = true;
+  }
+  function loginMsg(text, ok) { var b = $("#loginMsg"); b.hidden = false; b.className = "msg " + (ok ? "ok" : "err"); b.textContent = text; }
+  $("#toForgot").onclick = function () { setLoginMode("forgot"); };
+  $("#toSignup").onclick = function () { setLoginMode("signup"); };
+  $("#toLogin").onclick = function () { setLoginMode("login"); };
+
+  $("#loginForm").onsubmit = async function (e) {
+    e.preventDefault();
+    var email = $("#email").value.trim().toLowerCase(), pw = $("#password").value, btn = $("#loginBtn");
+    btn.disabled = true;
+    try {
+      var back = location.origin + location.pathname;
+      if (loginMode === "login") {
+        var r = await sb.auth.signInWithPassword({ email: email, password: pw });
+        if (r.error) throw r.error;
+      } else if (loginMode === "forgot") {
+        var f = await sb.auth.resetPasswordForEmail(email, { redirectTo: back });
+        if (f.error) throw f.error;
+        loginMsg("Jika email terdaftar, link reset sudah dikirim. Cek inbox/spam.", true);
+      } else {
+        var s = await sb.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: back } });
+        if (s.error) throw s.error;
+        if (s.data.session) { /* email confirmation disabled -> logged in */ }
+        else loginMsg("Cek email Anda dan klik link konfirmasi, lalu kembali ke halaman ini untuk masuk.", true);
+      }
+    } catch (err) {
+      var m = errMsg(err);
+      if (/Invalid login credentials/i.test(m)) m = "Email atau password salah.";
+      if (/Email not confirmed/i.test(m)) m = "Email belum dikonfirmasi. Cek inbox Anda untuk link konfirmasi.";
+      if (/already registered/i.test(m)) m = "Email ini sudah aktif. Silakan masuk, atau gunakan 'Lupa password'.";
+      if (/rate limit/i.test(m)) m = "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.";
+      loginMsg(m);
+    } finally { btn.disabled = false; }
+  };
+
+  $("#resetForm").onsubmit = async function (e) {
+    e.preventDefault();
+    var r = await sb.auth.updateUser({ password: $("#newPw").value });
+    var b = $("#resetMsg"); b.hidden = false;
+    if (r.error) { b.className = "msg err"; b.textContent = errMsg(r.error); return; }
+    b.className = "msg ok"; b.textContent = "Password tersimpan.";
+    history.replaceState(null, "", location.pathname);
+    setTimeout(route, 800);
+  };
+
+  $("#logoutBtn").onclick = $("#denyLogout").onclick = async function () {
+    if (dirtyCount() && !confirmBox("Ada perubahan yang belum disimpan. Tetap keluar?")) return;
+    await sb.auth.signOut();
+    location.reload();
+  };
+
+  function show(id) {
+    ["loginView", "resetView", "denyView", "appView"].forEach(function (v) { $("#" + v).hidden = v !== id; });
+  }
+
+  var recovering = false, booted = false;
+  sb.auth.onAuthStateChange(function (event) {
+    if (event === "PASSWORD_RECOVERY") { recovering = true; show("resetView"); return; }
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT") setTimeout(route, 0);
+  });
+
+  async function route() {
+    if (recovering && $("#resetView").hidden === false && !$("#resetMsg").classList.contains("ok")) return;
+    var s = (await sb.auth.getSession()).data.session;
+    if (!s) { show("loginView"); setLoginMode(loginMode); return; }
+    var r = await sb.rpc("winspeed_is_admin");
+    if (r.error || !r.data) { $("#denyEmail").textContent = s.user.email; show("denyView"); return; }
+    $("#whoami").textContent = s.user.email;
+    show("appView");
+    if (!booted) { booted = true; openView("text"); }
+  }
+
+  /* ======================= NAV ======================= */
+  var currentView = null;
+  $("#sideNav").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-view]");
+    if (!b) return;
+    if (dirtyCount() && !confirmBox("Ada perubahan teks yang belum disimpan. Pindah halaman dan buang perubahan?")) return;
+    openView(b.dataset.view);
+  });
+  function openView(v) {
+    currentView = v;
+    resetDirty();
+    $$("#sideNav button").forEach(function (b) { b.classList.toggle("active", b.dataset.view === v); });
+    $("#main").innerHTML = '<div class="loading">Memuat…</div>';
+    ({ text: viewText, products: viewProducts, categories: viewCategories, items: viewItems })[v]();
+  }
+  window.addEventListener("beforeunload", function (e) { if (dirtyCount()) { e.preventDefault(); e.returnValue = ""; } });
+
+  /* ======================= 1. PAGE TEXT ======================= */
+  var SECTIONS = [
+    ["nav", "Menu atas"], ["hero", "Banner utama"], ["marquee", "Strip logo & negara"], ["about", "About"],
+    ["projects", "Project showcase"], ["green", "Green Cooling"], ["products", "Products (judul)"],
+    ["brands", "Certified Brands"], ["engineering", "Engineering"], ["contact", "Contact"], ["footer", "Footer"]
+  ];
+  var content = [], byKey = {}, dirty = {}, activeSection = "hero";
+  function dirtyCount() { return Object.keys(dirty).length; }
+  function resetDirty() { dirty = {}; updateSaveBar(); }
+  function setDirty(key, value) {
+    if (byKey[key] && byKey[key].value === value) delete dirty[key]; else dirty[key] = value;
+    updateSaveBar();
+    $$('.card[data-keys]').forEach(function (c) {
+      c.classList.toggle("dirty", c.dataset.keys.split(" ").some(function (k) { return k in dirty; }));
+    });
+    $$(".chip[data-sec]").forEach(function (c) {
+      var has = content.some(function (r) { return r.section === c.dataset.sec && r.key in dirty; });
+      var d = c.querySelector(".dot");
+      if (has && !d) c.insertAdjacentHTML("beforeend", '<span class="dot"></span>');
+      if (!has && d) d.remove();
+    });
+  }
+  function updateSaveBar() {
+    var n = dirtyCount();
+    $("#saveBar").hidden = n === 0;
+    $("#saveCount").textContent = n + " perubahan belum disimpan";
+  }
+
+  async function viewText() {
+    var r = await sb.from("winspeed_content").select("*").order("sort");
+    if (r.error) { $("#main").innerHTML = '<div class="empty">' + esc(errMsg(r.error)) + "</div>"; return; }
+    content = r.data; byKey = {};
+    content.forEach(function (row) { byKey[row.key] = row; });
+    renderText();
+  }
+  function renderText() {
+    var html = '<h2>Teks &amp; Gambar Halaman</h2><p class="lead">Pilih bagian website, ubah teksnya, lalu klik <b>Simpan perubahan</b> di bawah.</p><div class="chips">' +
+      SECTIONS.map(function (s) {
+        var has = content.some(function (r) { return r.section === s[0] && r.key in dirty; });
+        return '<button class="chip' + (s[0] === activeSection ? " active" : "") + '" data-sec="' + s[0] + '">' + esc(s[1]) + (has ? '<span class="dot"></span>' : "") + "</button>";
+      }).join("") + '</div><div id="fields"></div>';
+    $("#main").innerHTML = html;
+    $$(".chip[data-sec]").forEach(function (c) {
+      c.onclick = function () { activeSection = c.dataset.sec; $$(".chip").forEach(function (x) { x.classList.toggle("active", x === c); }); renderFields(); };
+    });
+    renderFields();
+  }
+  function val(key) { return key in dirty ? dirty[key] : (byKey[key] ? byKey[key].value : ""); }
+  function renderFields() {
+    var rows = content.filter(function (r) { return r.section === activeSection && (r.kind === "text" || r.kind === "list" || r.kind === "img"); });
+    var box = $("#fields");
+    if (!rows.length) { box.innerHTML = '<div class="empty">Tidak ada isian di bagian ini.</div>'; return; }
+    box.innerHTML = rows.map(function (r) {
+      var keys = [r.key];
+      var head = '<div class="field-head"><span class="lbl">' + esc(r.label) + '</span><span class="key">' + esc(r.key) + '</span><span class="spacer"></span>';
+      if (r.kind === "text") {
+        var href = byKey[r.key + "@href"];
+        if (href) keys.push(href.key);
+        return '<div class="card" data-keys="' + keys.join(" ") + '">' + head +
+          '<button class="btn btn-sm btn-ghost" data-cmd="bold" title="Tebal"><b>B</b></button>' +
+          '<button class="btn btn-sm btn-ghost" data-cmd="italic" title="Sorot (warna)"><i>I</i></button></div>' +
+          '<div class="rich" contenteditable="true" data-key="' + esc(r.key) + '">' + cleanHtml(val(r.key)) + "</div>" +
+          (href ? '<div class="href-row"><span>Link ke:</span><input type="text" data-key="' + esc(href.key) + '" value="' + esc(val(href.key)) + '"></div>' +
+            '<div class="hint">Contoh: <code>#contact</code> (bagian halaman), <code>mailto:nama@email.com</code>, <code>tel:+62...</code>, atau <code>https://...</code></div>' : "") +
+          "</div>";
+      }
+      if (r.kind === "list") {
+        var plain = val(r.key).split("\n").map(htmlToText).join("\n");
+        return '<div class="card" data-keys="' + keys.join(" ") + '">' + head + "</div>" +
+          '<textarea rows="' + Math.min(14, Math.max(3, plain.split("\n").length + 1)) + '" data-key="' + esc(r.key) + '" data-list="1">' + esc(plain) + "</textarea>" +
+          '<div class="hint">Satu baris = satu butir. Tambah baris untuk menambah, hapus baris untuk menghapus.</div></div>';
+      }
+      var alt = byKey[r.key + "@alt"];
+      if (alt) keys.push(alt.key);
+      return '<div class="card" data-keys="' + keys.join(" ") + '">' + head + '</div><div class="img-field">' +
+        '<div class="thumb" data-thumb="' + esc(r.key) + '" style="background-image:url(\'' + esc(imgUrl(val(r.key))) + '\')"></div><div style="flex:1">' +
+        '<button class="btn" data-upload="' + esc(r.key) + '">Ganti gambar…</button>' +
+        (alt ? '<label class="f">Keterangan gambar (untuk Google & tunanetra)</label><input type="text" data-key="' + esc(alt.key) + '" value="' + esc(val(alt.key)) + '">' : "") +
+        "</div></div></div>";
+    }).join("");
+
+    $$("[data-key]", box).forEach(function (el) {
+      el.addEventListener("input", function () {
+        var k = el.dataset.key, v;
+        if (el.classList.contains("rich")) v = cleanHtml(el.innerHTML);
+        else if (el.dataset.list) v = el.value.split("\n").map(function (l) { return textToHtml(l.trim()); }).filter(Boolean).join("\n");
+        else v = el.value.trim();
+        setDirty(k, v);
+      });
+    });
+    $$(".rich", box).forEach(function (el) {
+      el.addEventListener("paste", function (e) {   // paste as plain text, keep line breaks
+        e.preventDefault();
+        var t = (e.clipboardData || window.clipboardData).getData("text/plain");
+        document.execCommand("insertHTML", false, esc(t).replace(/\r?\n/g, "<br>"));
+      });
+    });
+    $$("[data-cmd]", box).forEach(function (b) {
+      b.addEventListener("mousedown", function (e) { e.preventDefault(); });
+      b.onclick = function () {
+        var rich = b.closest(".card").querySelector(".rich");
+        rich.focus();
+        document.execCommand(b.dataset.cmd === "italic" ? "italic" : "bold");
+        rich.dispatchEvent(new Event("input"));
+      };
+    });
+    $$("[data-upload]", box).forEach(function (b) {
+      b.onclick = async function () {
+        b.disabled = true;
+        var url = await uploadImage();
+        b.disabled = false;
+        if (!url) return;
+        setDirty(b.dataset.upload, url);
+        $('[data-thumb="' + b.dataset.upload + '"]').style.backgroundImage = "url('" + imgUrl(url) + "')";
+      };
+    });
+  }
+  function htmlToText(h) { var d = document.createElement("div"); d.innerHTML = h; return d.textContent; }
+  function textToHtml(t) { return esc(t).replace(/&#39;/g, "'"); }
+
+  $("#discardBtn").onclick = function () {
+    if (!confirmBox("Buang semua perubahan yang belum disimpan?")) return;
+    resetDirty();
+    if (currentView === "text") renderText();
+  };
+  $("#saveBtn").onclick = async function () {
+    var btn = $("#saveBtn"); btn.disabled = true; btn.textContent = "Menyimpan…";
+    try {
+      var keys = Object.keys(dirty);
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var r = await sb.from("winspeed_content").update({ value: dirty[k] }).eq("key", k).select("key");
+        if (r.error) throw r.error;
+        if (!r.data.length) throw new Error("Tidak punya izin menyimpan.");
+        byKey[k].value = dirty[k];
+      }
+      resetDirty(); renderText();
+      toast("Tersimpan. Muat ulang website untuk melihat hasilnya.");
+    } catch (e) { toast("Gagal menyimpan: " + errMsg(e), true); }
+    finally { btn.disabled = false; btn.textContent = "Simpan perubahan"; }
+  };
+
+  /* ======================= shared: reorder ======================= */
+  async function saveOrder(table, list) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].sort_order !== i) {
+        var r = await sb.from(table).update({ sort_order: i }).eq("id", list[i].id);
+        if (r.error) throw r.error;
+        list[i].sort_order = i;
+      }
+    }
+  }
+  async function move(table, list, idx, dir, rerender) {
+    var j = idx + dir;
+    if (j < 0 || j >= list.length) return;
+    var t = list[idx]; list[idx] = list[j]; list[j] = t;
+    rerender();
+    try { await saveOrder(table, list); } catch (e) { toast("Gagal mengubah urutan: " + errMsg(e), true); }
+  }
+
+  /* ======================= 2. PRODUCTS ======================= */
+  var cats = [], prods = [], activeCat = null;
+  async function loadCatsProds() {
+    var a = await sb.from("winspeed_categories").select("*").order("sort_order").order("label");
+    var b = await sb.from("winspeed_products").select("*").order("sort_order").order("title");
+    if (a.error || b.error) throw (a.error || b.error);
+    cats = a.data; prods = b.data;
+  }
+  async function viewProducts() {
+    try { await loadCatsProds(); } catch (e) { $("#main").innerHTML = '<div class="empty">' + esc(errMsg(e)) + "</div>"; return; }
+    if (!activeCat || !cats.some(function (c) { return c.slug === activeCat; })) activeCat = cats[0] && cats[0].slug;
+    renderProducts();
+  }
+  function renderProducts() {
+    var list = prods.filter(function (p) { return p.category_slug === activeCat; });
+    $("#main").innerHTML = '<h2>Produk</h2><p class="lead">Tambah, ubah, sembunyikan, atau hapus produk. Urutan di sini = urutan di website.</p>' +
+      '<div class="toolbar"><div class="chips" style="margin:0">' + cats.map(function (c) {
+        var n = prods.filter(function (p) { return p.category_slug === c.slug; }).length;
+        return '<button class="chip' + (c.slug === activeCat ? " active" : "") + '" data-cat="' + esc(c.slug) + '">' + esc(c.label) + " (" + n + ")</button>";
+      }).join("") + '</div><span class="spacer"></span><button class="btn btn-primary" id="addProd"' + (cats.length ? "" : " disabled") + '>+ Tambah produk</button></div>' +
+      (list.length ? list.map(function (p, i) {
+        return '<div class="row' + (p.visible ? "" : " hidden-item") + '"><div class="thumb sm" style="background-image:url(\'' + esc(imgUrl(p.image_url)) + '\')"></div>' +
+          '<div class="info"><b>' + esc(p.title) + '</b><small>' + esc(htmlToText(p.kicker)) + " · " + (p.specs || []).length + " spesifikasi</small> " +
+          (p.visible ? "" : '<span class="badge off">Disembunyikan</span>') + "</div>" +
+          '<button class="btn icon-btn" data-up="' + i + '" title="Naikkan"' + (i ? "" : " disabled") + ">&uarr;</button>" +
+          '<button class="btn icon-btn" data-down="' + i + '" title="Turunkan"' + (i < list.length - 1 ? "" : " disabled") + ">&darr;</button>" +
+          '<button class="btn btn-sm" data-edit="' + esc(p.id) + '">Ubah</button>' +
+          '<button class="btn btn-sm btn-danger" data-del="' + esc(p.id) + '">Hapus</button></div>';
+      }).join("") : '<div class="empty">Belum ada produk di kategori ini.</div>');
+
+    $$("[data-cat]").forEach(function (c) { c.onclick = function () { activeCat = c.dataset.cat; renderProducts(); }; });
+    var addBtn = $("#addProd"); if (addBtn) addBtn.onclick = function () { productDrawer(null); };
+    $$("[data-edit]").forEach(function (b) { b.onclick = function () { productDrawer(prods.find(function (p) { return p.id === b.dataset.edit; })); }; });
+    $$("[data-del]").forEach(function (b) {
+      b.onclick = async function () {
+        var p = prods.find(function (x) { return x.id === b.dataset.del; });
+        if (!confirmBox('Hapus produk "' + p.title + '"? Ini tidak bisa dibatalkan.\n\nTip: pakai "Ubah" lalu hilangkan centang "Tampilkan" jika hanya ingin menyembunyikan.')) return;
+        var r = await sb.from("winspeed_products").delete().eq("id", p.id);
+        if (r.error) return toast(errMsg(r.error), true);
+        prods = prods.filter(function (x) { return x.id !== p.id; });
+        renderProducts(); toast("Produk dihapus.");
+      };
+    });
+    function reorder(i, d) {
+      var listRef = prods.filter(function (p) { return p.category_slug === activeCat; });
+      move("winspeed_products", listRef, i, d, function () {
+        var others = prods.filter(function (p) { return p.category_slug !== activeCat; });
+        prods = others.concat(listRef);
+        renderProducts();
+      });
+    }
+    $$("[data-up]").forEach(function (b) { b.onclick = function () { reorder(+b.dataset.up, -1); }; });
+    $$("[data-down]").forEach(function (b) { b.onclick = function () { reorder(+b.dataset.down, 1); }; });
+  }
+
+  function closeDrawer() { $("#drawerHost").innerHTML = ""; }
+  function productDrawer(p) {
+    var isNew = !p;
+    p = p || { category_slug: activeCat, kicker: "WINSPEED®", title: "", image_url: "", descriptions: "", note: "", specs: [], video_url: "", cta_label: "Request this product", layout: "card", visible: true };
+    var specs = (p.specs || []).map(function (s) { return [s[0], htmlToText(String(s[1]).replace(/<br\s*\/?>/gi, "\n"))]; });
+    var image = p.image_url;
+
+    $("#drawerHost").innerHTML = '<div class="overlay"></div><div class="drawer"><header><h3>' + (isNew ? "Tambah produk" : "Ubah produk") +
+      '</h3><button class="btn btn-ghost icon-btn" data-close>&times;</button></header><div class="content">' +
+      '<div class="grid2"><div><label class="f">Kategori</label><select id="pCat">' + cats.map(function (c) {
+        return '<option value="' + esc(c.slug) + '"' + (c.slug === p.category_slug ? " selected" : "") + ">" + esc(c.label) + "</option>";
+      }).join("") + '</select></div><div><label class="f">Label kecil di atas judul</label><input type="text" id="pKicker" value="' + esc(htmlToText(p.kicker)) + '"></div></div>' +
+      '<label class="f">Nama produk *</label><input type="text" id="pTitle" value="' + esc(p.title) + '">' +
+      '<label class="f">Gambar</label><div class="img-field"><div class="thumb" id="pThumb" style="background-image:url(\'' + esc(imgUrl(image)) + '\')"></div>' +
+      '<div><button class="btn" id="pUpload">Unggah gambar…</button> <button class="btn btn-ghost btn-danger" id="pNoImg">Tanpa gambar</button>' +
+      '<div class="hint">PNG/JPG/WebP. Foto besar otomatis diperkecil.</div></div></div>' +
+      '<label class="f">Deskripsi</label><textarea id="pDesc" rows="6">' + esc(htmlToText(p.descriptions.replace(/<br\s*\/?>/gi, "\n"))) + '</textarea>' +
+      '<div class="hint">Kosongkan satu baris untuk membuat paragraf baru.</div>' +
+      '<label class="f">Kotak catatan (opsional)</label><input type="text" id="pNote" value="' + esc(htmlToText(p.note)) + '">' +
+      '<label class="f">Spesifikasi</label><div id="pSpecs"></div><button class="btn btn-sm" id="pAddSpec">+ Tambah baris spesifikasi</button>' +
+      '<div class="hint">Tekan Enter di kolom nilai jika satu nilai perlu beberapa baris.</div>' +
+      '<label class="f">Video YouTube (opsional)</label><input type="url" id="pVideo" placeholder="https://www.youtube.com/watch?v=..." value="' + esc(p.video_url) + '">' +
+      '<div class="grid2"><div><label class="f">Teks tombol</label><input type="text" id="pCta" value="' + esc(p.cta_label) + '"></div>' +
+      '<div><label class="f">Tampilan</label><select id="pLayout"><option value="card"' + (p.layout === "card" ? " selected" : "") + '>Kartu (2 per baris)</option>' +
+      '<option value="wide"' + (p.layout === "wide" ? " selected" : "") + ">Lebar penuh</option></select></div></div>" +
+      '<label class="check"><input type="checkbox" id="pVisible"' + (p.visible ? " checked" : "") + "> Tampilkan di website</label>" +
+      '</div><footer><button class="btn" data-close>Batal</button><button class="btn btn-primary" id="pSave">' + (isNew ? "Tambah produk" : "Simpan") + "</button></footer></div>";
+
+    function renderSpecs() {
+      $("#pSpecs").innerHTML = specs.map(function (s, i) {
+        return '<div class="spec-row"><input type="text" placeholder="Nama (mis. Voltage)" data-s="' + i + '" data-c="0" value="' + esc(s[0]) + '">' +
+          '<textarea rows="' + Math.max(1, String(s[1]).split("\n").length) + '" placeholder="Nilai (mis. 3 Phase 380V)" data-s="' + i + '" data-c="1">' + esc(s[1]) + '</textarea>' +
+          '<button class="btn icon-btn" data-su="' + i + '"' + (i ? "" : " disabled") + '>&uarr;</button>' +
+          '<button class="btn icon-btn" data-sd="' + i + '"' + (i < specs.length - 1 ? "" : " disabled") + '>&darr;</button>' +
+          '<button class="btn icon-btn btn-danger" data-sx="' + i + '" title="Hapus baris">&times;</button></div>';
+      }).join("");
+      $$("#pSpecs input, #pSpecs textarea").forEach(function (inp) { inp.oninput = function () { specs[+inp.dataset.s][+inp.dataset.c] = inp.value; }; });
+      $$("[data-sx]").forEach(function (b) { b.onclick = function () { specs.splice(+b.dataset.sx, 1); renderSpecs(); }; });
+      $$("[data-su]").forEach(function (b) { b.onclick = function () { var i = +b.dataset.su; specs.splice(i - 1, 0, specs.splice(i, 1)[0]); renderSpecs(); }; });
+      $$("[data-sd]").forEach(function (b) { b.onclick = function () { var i = +b.dataset.sd; specs.splice(i + 1, 0, specs.splice(i, 1)[0]); renderSpecs(); }; });
+    }
+    renderSpecs();
+    $("#pAddSpec").onclick = function () { specs.push(["", ""]); renderSpecs(); var ins = $$("#pSpecs input"); if (ins.length) ins[ins.length - 1].focus(); };
+    $$("[data-close]").forEach(function (b) { b.onclick = closeDrawer; });
+    $(".overlay").onclick = function () { if (confirmBox("Tutup tanpa menyimpan?")) closeDrawer(); };
+    $("#pUpload").onclick = async function () {
+      var url = await uploadImage();
+      if (url) { image = url; $("#pThumb").style.backgroundImage = "url('" + imgUrl(url) + "')"; }
+    };
+    $("#pNoImg").onclick = function () { image = ""; $("#pThumb").style.backgroundImage = ""; };
+    $("#pSave").onclick = async function () {
+      var title = $("#pTitle").value.trim();
+      if (!title) { toast("Nama produk wajib diisi.", true); $("#pTitle").focus(); return; }
+      var cat = $("#pCat").value;
+      var row = {
+        category_slug: cat,
+        kicker: textToHtml($("#pKicker").value.trim()),
+        title: title,
+        image_url: image || "",
+        descriptions: $("#pDesc").value.split(/\n\s*\n/).map(function (d) { return textToHtml(d.trim()).replace(/\n/g, "<br>"); }).filter(Boolean).join("\n\n"),
+        note: textToHtml($("#pNote").value.trim()),
+        specs: specs.filter(function (s) { return String(s[0]).trim() || String(s[1]).trim(); })
+          .map(function (s) { return [String(s[0]).trim(), textToHtml(String(s[1]).trim()).replace(/\n/g, "<br>")]; }),
+        video_url: $("#pVideo").value.trim(),
+        cta_label: $("#pCta").value.trim() || "Request this product",
+        layout: $("#pLayout").value,
+        visible: $("#pVisible").checked
+      };
+      var btn = $("#pSave"); btn.disabled = true;
+      var r;
+      if (isNew) {
+        row.sort_order = prods.filter(function (x) { return x.category_slug === cat; }).length;
+        r = await sb.from("winspeed_products").insert(row).select().single();
+      } else {
+        if (cat !== p.category_slug) row.sort_order = prods.filter(function (x) { return x.category_slug === cat; }).length;
+        r = await sb.from("winspeed_products").update(row).eq("id", p.id).select().single();
+      }
+      btn.disabled = false;
+      if (r.error) return toast("Gagal menyimpan: " + errMsg(r.error), true);
+      if (isNew) prods.push(r.data);
+      else prods = prods.map(function (x) { return x.id === p.id ? r.data : x; });
+      prods.sort(function (a, b) { return a.sort_order - b.sort_order; });
+      activeCat = cat;
+      closeDrawer(); renderProducts();
+      toast(isNew ? "Produk ditambahkan." : "Produk tersimpan.");
+    };
+    setTimeout(function () { $("#pTitle").focus(); }, 50);
+  }
+
+  /* ======================= 3. CATEGORIES ======================= */
+  async function viewCategories() {
+    try { await loadCatsProds(); } catch (e) { $("#main").innerHTML = '<div class="empty">' + esc(errMsg(e)) + "</div>"; return; }
+    renderCategories();
+  }
+  function renderCategories() {
+    $("#main").innerHTML = '<h2>Kategori Produk</h2><p class="lead">Kategori tampil sebagai tab di bagian Products. Urutan di sini = urutan tab.</p>' +
+      '<div class="toolbar"><span class="spacer"></span><button class="btn btn-primary" id="addCat">+ Tambah kategori</button></div>' +
+      (cats.length ? cats.map(function (c, i) {
+        var n = prods.filter(function (p) { return p.category_slug === c.slug; }).length;
+        return '<div class="row' + (c.visible ? "" : " hidden-item") + '"><div class="info"><b>' + esc(c.label) + "</b><small>" + n + " produk · " + esc(htmlToText(c.intro)).slice(0, 90) + "</small> " +
+          (c.visible ? "" : '<span class="badge off">Disembunyikan</span>') + "</div>" +
+          '<button class="btn icon-btn" data-up="' + i + '"' + (i ? "" : " disabled") + ">&uarr;</button>" +
+          '<button class="btn icon-btn" data-down="' + i + '"' + (i < cats.length - 1 ? "" : " disabled") + ">&darr;</button>" +
+          '<button class="btn btn-sm" data-edit="' + esc(c.id) + '">Ubah</button>' +
+          '<button class="btn btn-sm btn-danger" data-del="' + esc(c.id) + '">Hapus</button></div>';
+      }).join("") : '<div class="empty">Belum ada kategori.</div>') +
+      '<p class="hint" style="margin-top:16px">Catatan: kotak "Winspeed Trading (M) Sdn. Bhd." di tab General Trading diedit lewat menu <b>Teks &amp; Gambar Halaman → Products (judul)</b>.</p>';
+    $("#addCat").onclick = function () { categoryDrawer(null); };
+    $$("[data-edit]").forEach(function (b) { b.onclick = function () { categoryDrawer(cats.find(function (c) { return c.id === b.dataset.edit; })); }; });
+    $$("[data-del]").forEach(function (b) {
+      b.onclick = async function () {
+        var c = cats.find(function (x) { return x.id === b.dataset.del; });
+        var n = prods.filter(function (p) { return p.category_slug === c.slug; }).length;
+        if (!confirmBox('Hapus kategori "' + c.label + '"' + (n ? " beserta " + n + " produk di dalamnya" : "") + "? Ini tidak bisa dibatalkan.")) return;
+        if (n && window.prompt('Ketik HAPUS untuk mengonfirmasi penghapusan ' + n + " produk.") !== "HAPUS") return;
+        var r = await sb.from("winspeed_categories").delete().eq("id", c.id);
+        if (r.error) return toast(errMsg(r.error), true);
+        cats = cats.filter(function (x) { return x.id !== c.id; });
+        prods = prods.filter(function (p) { return p.category_slug !== c.slug; });
+        renderCategories(); toast("Kategori dihapus.");
+      };
+    });
+    $$("[data-up]").forEach(function (b) { b.onclick = function () { move("winspeed_categories", cats, +b.dataset.up, -1, renderCategories); }; });
+    $$("[data-down]").forEach(function (b) { b.onclick = function () { move("winspeed_categories", cats, +b.dataset.down, 1, renderCategories); }; });
+  }
+  function categoryDrawer(c) {
+    var isNew = !c;
+    c = c || { label: "", intro: "", visible: true };
+    $("#drawerHost").innerHTML = '<div class="overlay"></div><div class="drawer"><header><h3>' + (isNew ? "Tambah kategori" : "Ubah kategori") +
+      '</h3><button class="btn btn-ghost icon-btn" data-close>&times;</button></header><div class="content">' +
+      '<label class="f">Nama kategori (judul tab) *</label><input type="text" id="cLabel" value="' + esc(c.label) + '">' +
+      '<label class="f">Kalimat pembuka</label><textarea id="cIntro" rows="4">' + esc(htmlToText(c.intro)) + "</textarea>" +
+      '<label class="check"><input type="checkbox" id="cVisible"' + (c.visible ? " checked" : "") + "> Tampilkan di website</label>" +
+      '</div><footer><button class="btn" data-close>Batal</button><button class="btn btn-primary" id="cSave">' + (isNew ? "Tambah" : "Simpan") + "</button></footer></div>";
+    $$("[data-close]").forEach(function (b) { b.onclick = closeDrawer; });
+    $(".overlay").onclick = closeDrawer;
+    $("#cSave").onclick = async function () {
+      var label = $("#cLabel").value.trim();
+      if (!label) { toast("Nama kategori wajib diisi.", true); return; }
+      var row = { label: label, intro: textToHtml($("#cIntro").value.trim()), visible: $("#cVisible").checked };
+      var r;
+      if (isNew) {
+        var slug = slugify(label), base = slug, n = 2;
+        while (cats.some(function (x) { return x.slug === slug; })) slug = base + "-" + n++;
+        row.slug = slug; row.sort_order = cats.length;
+        r = await sb.from("winspeed_categories").insert(row).select().single();
+      } else {
+        r = await sb.from("winspeed_categories").update(row).eq("id", c.id).select().single();
+      }
+      if (r.error) return toast("Gagal menyimpan: " + errMsg(r.error), true);
+      if (isNew) cats.push(r.data); else cats = cats.map(function (x) { return x.id === c.id ? r.data : x; });
+      closeDrawer(); renderCategories();
+      toast(isNew ? "Kategori ditambahkan." : "Kategori tersimpan.");
+    };
+    setTimeout(function () { $("#cLabel").focus(); }, 50);
+  }
+
+  /* ======================= 4. LOGOS / PROJECTS / GALLERY ======================= */
+  var LISTS = [
+    ["marquee_logo", "Logo berjalan (atas)", "Logo yang bergerak di bawah banner utama."],
+    ["retail_logo", "Logo Mass Retailer", "Bagian Certified Brands → Mass Retailer's Brands."],
+    ["speciality_logo", "Logo Speciality", "Bagian Certified Brands → Speciality Brands."],
+    ["project", "Project showcase", "Kartu project yang bisa digeser di bawah bagian About."],
+    ["gallery", "Galeri Engineering", "Foto di bawah judul 'Sunoptics Vietnam engineering portfolio'."]
+  ];
+  var items = [], activeList = "marquee_logo";
+  async function viewItems() {
+    var r = await sb.from("winspeed_items").select("*").order("sort_order").order("title");
+    if (r.error) { $("#main").innerHTML = '<div class="empty">' + esc(errMsg(r.error)) + "</div>"; return; }
+    items = r.data; renderItems();
+  }
+  function renderItems() {
+    var meta = LISTS.find(function (l) { return l[0] === activeList; });
+    var list = items.filter(function (i) { return i.list === activeList; });
+    var isProject = activeList === "project";
+    $("#main").innerHTML = '<h2>Logo, Project &amp; Galeri</h2><p class="lead">Perubahan di sini langsung tersimpan.</p>' +
+      '<div class="chips">' + LISTS.map(function (l) {
+        return '<button class="chip' + (l[0] === activeList ? " active" : "") + '" data-list="' + l[0] + '">' + esc(l[1]) + " (" + items.filter(function (i) { return i.list === l[0]; }).length + ")</button>";
+      }).join("") + "</div>" +
+      '<div class="toolbar"><span class="hint" style="margin:0">' + esc(meta[2]) + '</span><span class="spacer"></span><button class="btn btn-primary" id="addItem">+ Tambah ' + (isProject ? "project" : activeList === "gallery" ? "foto" : "logo") + "</button></div>" +
+      (list.length ? '<div class="items-grid">' + list.map(function (it, i) {
+        return '<div class="item-card' + (it.visible ? "" : " hidden-item") + '" data-id="' + esc(it.id) + '">' +
+          '<div class="thumb" style="background-image:url(\'' + esc(imgUrl(it.image_url)) + '\')' + (isProject || activeList === "gallery" ? ";background-size:cover" : "") + '"></div><div class="body">' +
+          '<input type="text" data-f="title" placeholder="' + (isProject ? "Nama project" : "Nama / keterangan") + '" value="' + esc(it.title) + '">' +
+          (isProject ? '<textarea data-f="description" placeholder="Deskripsi singkat">' + esc(it.description) + "</textarea>" : "") +
+          '</div><div class="acts">' +
+          '<button class="btn icon-btn" data-up="' + i + '"' + (i ? "" : " disabled") + ' title="Geser ke kiri">&larr;</button>' +
+          '<button class="btn icon-btn" data-down="' + i + '"' + (i < list.length - 1 ? "" : " disabled") + ' title="Geser ke kanan">&rarr;</button>' +
+          '<button class="btn btn-sm" data-img="' + esc(it.id) + '">Ganti gambar</button><span class="spacer"></span>' +
+          '<button class="btn icon-btn" data-vis="' + esc(it.id) + '" title="' + (it.visible ? "Sembunyikan" : "Tampilkan") + '">' + (it.visible ? "&#128065;" : "&#8856;") + "</button>" +
+          '<button class="btn icon-btn btn-danger" data-del="' + esc(it.id) + '" title="Hapus">&times;</button></div></div>';
+      }).join("") + "</div>" : '<div class="empty">Belum ada isi.</div>');
+
+    $$("[data-list]").forEach(function (c) { c.onclick = function () { activeList = c.dataset.list; renderItems(); }; });
+    function find(id) { return items.find(function (i) { return i.id === id; }); }
+    async function patch(it, data, msg) {
+      var r = await sb.from("winspeed_items").update(data).eq("id", it.id).select().single();
+      if (r.error) { toast("Gagal menyimpan: " + errMsg(r.error), true); return false; }
+      Object.assign(it, r.data); if (msg) toast(msg); return true;
+    }
+    $$(".item-card [data-f]").forEach(function (inp) {
+      inp.onchange = function () {
+        var it = find(inp.closest(".item-card").dataset.id), d = {};
+        d[inp.dataset.f] = inp.value.trim();
+        patch(it, d, "Tersimpan.");
+      };
+    });
+    $$("[data-img]").forEach(function (b) {
+      b.onclick = async function () {
+        var url = await uploadImage(); if (!url) return;
+        if (await patch(find(b.dataset.img), { image_url: url }, "Gambar diganti.")) renderItems();
+      };
+    });
+    $$("[data-vis]").forEach(function (b) {
+      b.onclick = async function () {
+        var it = find(b.dataset.vis);
+        if (await patch(it, { visible: !it.visible }, it.visible ? "Disembunyikan." : "Ditampilkan.")) renderItems();
+      };
+    });
+    $$("[data-del]").forEach(function (b) {
+      b.onclick = async function () {
+        var it = find(b.dataset.del);
+        if (!confirmBox('Hapus "' + (it.title || "item ini") + '"?')) return;
+        var r = await sb.from("winspeed_items").delete().eq("id", it.id);
+        if (r.error) return toast(errMsg(r.error), true);
+        items = items.filter(function (x) { return x.id !== it.id; });
+        renderItems(); toast("Dihapus.");
+      };
+    });
+    function reorder(i, d) {
+      var ref = items.filter(function (x) { return x.list === activeList; });
+      move("winspeed_items", ref, i, d, function () {
+        items = items.filter(function (x) { return x.list !== activeList; }).concat(ref);
+        renderItems();
+      });
+    }
+    $$("[data-up]").forEach(function (b) { b.onclick = function () { reorder(+b.dataset.up, -1); }; });
+    $$("[data-down]").forEach(function (b) { b.onclick = function () { reorder(+b.dataset.down, 1); }; });
+    $("#addItem").onclick = async function () {
+      var url = await uploadImage(); if (!url) return;
+      var r = await sb.from("winspeed_items").insert({ list: activeList, image_url: url, title: "", description: "", sort_order: list.length }).select().single();
+      if (r.error) return toast("Gagal menambah: " + errMsg(r.error), true);
+      items.push(r.data); renderItems();
+      toast("Ditambahkan. Isi namanya di kartu baru.");
+      var cards = $$(".item-card"); var last = cards[cards.length - 1];
+      if (last) { last.scrollIntoView({ behavior: "smooth", block: "center" }); last.querySelector("input").focus(); }
+    };
+  }
+
+  /* ---------------- start ---------------- */
+  route();
+})();
+</script>
+</body>
+</html>

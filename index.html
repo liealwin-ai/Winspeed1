@@ -8,8 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="icon" type="image/png" href="image/logo_winspeed.png">
+<link rel="preconnect" href="https://woxzoqczrmhgccwpyhoo.supabase.co" crossorigin>
+<script src="cms/cms-config.js"></script>
+<script src="cms/cms.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  /* content from the admin panel: hidden briefly (max 1.5s) on first visit to avoid a flash of old text */
+  .cms-loading [data-cms], .cms-loading [data-cms-list], .cms-loading .tab-panel, .cms-loading .tabs-bar{visibility:hidden;}
 
   /* ============================= TOKENS ============================= */
   :root{
@@ -563,27 +568,27 @@
 <body>
 
 <!-- ============================= NAV ============================= -->
-<header class="site-nav">
+<header class="site-nav" data-cms-section="nav">
   <div class="nav-inner">
     <a href="#home" class="logo-link">
-      <img src="image/logo_winspeed.png" alt="Winspeed logo">
+      <img src="image/logo_winspeed.png" alt="Winspeed logo" data-cms-img="nav-01">
     </a>
     <nav class="main-links">
-      <a href="#home">Home</a>
-      <a href="#about">About</a>
-      <a href="#green-cooling">Green Cooling</a>
-      <a href="#products">Products</a>
-      <a href="#certified-brands">Certified Brands</a>
-      <a href="#engineering">Engineering</a>
-      <a href="#contact">Contact</a>
+      <a href="#home" data-cms="nav-02">Home</a>
+      <a href="#about" data-cms="nav-03">About</a>
+      <a href="#green-cooling" data-cms="nav-04">Green Cooling</a>
+      <a href="#products" data-cms="nav-05">Products</a>
+      <a href="#certified-brands" data-cms="nav-06">Certified Brands</a>
+      <a href="#engineering" data-cms="nav-07">Engineering</a>
+      <a href="#contact" data-cms="nav-08">Contact</a>
     </nav>
-    <a href="#contact" class="btn btn-red nav-cta">Contact Winspeed</a>
+    <a href="#contact" class="btn btn-red nav-cta" data-cms="nav-09">Contact Winspeed</a>
   </div>
 </header>
 
 <!-- ============================= HERO ============================= -->
-<section class="hero" id="home">
-  <div class="hero-bg"></div>
+<section class="hero" id="home" data-cms-section="hero">
+  <div class="hero-bg" data-cms-bg="hero-bg"></div>
   <div class="hero-flow">
     <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
       <path d="M-100 120 C 100 60, 300 160, 500 100 S 900 40, 1300 110" stroke="rgba(47,182,217,0.35)" stroke-width="2" fill="none"/>
@@ -591,10 +596,10 @@
     </svg>
   </div>
   <div class="hero-content">
-    <div class="hero-tag"><span class="dot"></span>We are the authentic SUNOPTICS in Vietnam &mdash; beware of counterfeit products in the market</div>
-    <h1>Superiority of <em>WINSPEED</em></h1>
-    <p class="hero-sub">Professional know-how, high quality materials &amp; workmanship, 18&ndash;24 months warranty, reasonable price and responsible after-sales service. We are the top vendor for Water Cooling &amp; Sunoptics Skylights in Vietnam &amp; Indonesia.</p>
-    <div class="hero-facts">
+    <div class="hero-tag" data-cms="hero-01"><span class="dot"></span>We are the authentic SUNOPTICS in Vietnam &mdash; beware of counterfeit products in the market</div>
+    <h1 data-cms="hero-02">Superiority of <em>WINSPEED</em></h1>
+    <p class="hero-sub" data-cms="hero-03">Professional know-how, high quality materials &amp; workmanship, 18&ndash;24 months warranty, reasonable price and responsible after-sales service. We are the top vendor for Water Cooling &amp; Sunoptics Skylights in Vietnam &amp; Indonesia.</p>
+    <div class="hero-facts" data-cms-list="hero-04">
       <span>Professional Know-how</span>
       <span>High Quality Materials &amp; Workmanship</span>
       <span>18&ndash;24 Months Warranty</span>
@@ -602,40 +607,40 @@
       <span>Responsible After-Sales Service</span>
     </div>
     <div class="hero-cta">
-      <a href="#contact" class="btn btn-red">Contact Winspeed</a>
-      <a href="#products" class="btn btn-outline">View Products</a>
+      <a href="#contact" class="btn btn-red" data-cms="hero-05">Contact Winspeed</a>
+      <a href="#products" class="btn btn-outline" data-cms="hero-06">View Products</a>
     </div>
   </div>
 </section>
 
 <!-- ============================= BRAND MARQUEE ============================= -->
-<div class="marquee-band">
-  <div class="marquee-label">MANUFACTURING BEHIND THOSE FAMOUS BRANDS HAVE OUR SHADOW</div>
+<div class="marquee-band" data-cms-section="marquee">
+  <div class="marquee-label" data-cms="marquee-01">MANUFACTURING BEHIND THOSE FAMOUS BRANDS HAVE OUR SHADOW</div>
   <div class="marquee-track" id="marqueeTrack">
     <!-- images injected via JS for seamless loop -->
   </div>
 </div>
-<div class="region-strip"><strong>Malaysia | Indonesia | Vietnam | Cambodia</strong> &nbsp;....now in Haiti</div>
+<div class="region-strip" data-cms-section="marquee" data-cms="marquee-02"><strong>Malaysia | Indonesia | Vietnam | Cambodia</strong> &nbsp;....now in Haiti</div>
 
 <!-- ============================= ABOUT ============================= -->
-<section class="section-pad" id="about">
+<section class="section-pad" id="about" data-cms-section="about">
   <div class="wrap">
     <div class="about-grid">
       <div class="about-photo">
-        <img src="image/Winspeedcountry.png" alt="Winspeed engineering works">
+        <img src="image/Winspeedcountry.png" alt="Winspeed engineering works" data-cms-img="about-01">
         <div class="stat-card">
-          <div class="num">20+</div>
-          <div class="lbl">Years in Water-Based<br>Evaporative Technology</div>
+          <div class="num" data-cms="about-02">20+</div>
+          <div class="lbl" data-cms="about-03">Years in Water-Based<br>Evaporative Technology</div>
         </div>
       </div>
       <div class="about-copy">
-        <span class="eyebrow">About Winspeed</span>
-        <h2 style="font-size:clamp(30px,3.6vw,44px); color:var(--navy-900); margin-top:10px; margin-bottom:22px;">Professional. Trustworthy. Economical. Efficient.</h2>
-        <p class="lede">With over 20 years of experience in Water Based Evaporated Technology and Energy Saving Concepts in mind, we provide good workmanship for the industrial and commercial markets.</p>
-        <p>In the need of a cooling and bright workspace, always go for Winspeed. Look no further!</p>
+        <span class="eyebrow" data-cms="about-04">About Winspeed</span>
+        <h2 style="font-size:clamp(30px,3.6vw,44px); color:var(--navy-900); margin-top:10px; margin-bottom:22px;" data-cms="about-05">Professional. Trustworthy. Economical. Efficient.</h2>
+        <p class="lede" data-cms="about-06">With over 20 years of experience in Water Based Evaporated Technology and Energy Saving Concepts in mind, we provide good workmanship for the industrial and commercial markets.</p>
+        <p data-cms="about-07">In the need of a cooling and bright workspace, always go for Winspeed. Look no further!</p>
 
-        <p style="margin-top:28px; font-weight:700; color:var(--navy-900);">Winspeed is the supplier for the manufacturer/OEM factories which manufacture:</p>
-        <div class="brand-cloud">
+        <p style="margin-top:28px; font-weight:700; color:var(--navy-900);" data-cms="about-08">Winspeed is the supplier for the manufacturer/OEM factories which manufacture:</p>
+        <div class="brand-cloud" data-cms-list="about-09">
           <span>Under Armour</span><span>Nike</span><span>Adidas</span><span>Puma</span><span>GAP</span>
           <span>Banana Republic</span><span>Old Navy</span><span>Calvin Klein</span><span>Forever 21</span>
           <span>Columbia</span><span>Levi's</span><span>Abercrombie &amp; Fitch</span>
@@ -645,23 +650,23 @@
           <span>Zara</span><span>Reebok</span><span>Carter's</span><span>Oshkosh</span>
           <span>DKNY</span><span>H&amp;M</span><span>and etc.</span>
         </div>
-        <p class="trademark-note">** All trademarks are the property of their respective owners.</p>
+        <p class="trademark-note" data-cms="about-10">** All trademarks are the property of their respective owners.</p>
       </div>
     </div>
 
     <div class="about-feature-row">
       <div class="feature-card">
-        <img src="image/Gambar6.png" alt="Excellence and professionalism">
+        <img src="image/Gambar6.png" alt="Excellence and professionalism" data-cms-img="about-11">
         <div class="fc-body">
-          <h4>Excellence and Professionalism</h4>
-          <p>Winspeed is the supplier for the largest private sportswear company from Taiwan for its factories in Vietnam. Professionalism is the first priority requirement for the project!</p>
+          <h4 data-cms="about-12">Excellence and Professionalism</h4>
+          <p data-cms="about-13">Winspeed is the supplier for the largest private sportswear company from Taiwan for its factories in Vietnam. Professionalism is the first priority requirement for the project!</p>
         </div>
       </div>
       <div class="feature-card">
-        <img src="image/Gambar6-1.png" alt="Insured and guaranteed">
+        <img src="image/Gambar6-1.png" alt="Insured and guaranteed" data-cms-img="about-14">
         <div class="fc-body">
-          <h4>Insured and Guaranteed</h4>
-          <p>Our customer is one of the largest knitwear manufacturers in the world &mdash; 1 out of every 3 Americans wears a shirt from our customer's factories around the world.</p>
+          <h4 data-cms="about-15">Insured and Guaranteed</h4>
+          <p data-cms="about-16">Our customer is one of the largest knitwear manufacturers in the world &mdash; 1 out of every 3 Americans wears a shirt from our customer's factories around the world.</p>
         </div>
       </div>
     </div>
@@ -669,12 +674,12 @@
 </section>
 
 <!-- ============================= PROJECT SHOWCASE ============================= -->
-<section class="section-pad bg-gray">
+<section class="section-pad bg-gray" data-cms-section="projects">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Trusted By Leading Manufacturers</span>
-      <h2>Project showcase</h2>
-      <p>A selection of factories and OEM production sites where Winspeed's cooling and skylight systems are installed.</p>
+      <span class="eyebrow" data-cms="projects-01">Trusted By Leading Manufacturers</span>
+      <h2 data-cms="projects-02">Project showcase</h2>
+      <p data-cms="projects-03">A selection of factories and OEM production sites where Winspeed's cooling and skylight systems are installed.</p>
     </div>
     <div class="project-scroller" id="projectScroller">
       <!-- injected via JS -->
@@ -683,71 +688,71 @@
 </section>
 
 <!-- ============================= GREEN COOLING ============================= -->
-<section class="section-pad bg-navy" id="green-cooling">
+<section class="section-pad bg-navy" id="green-cooling" data-cms-section="green">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Green Cooling Intro &mdash; with Green Concepts</span>
-      <h2>Air cooling principle</h2>
-      <p>Evaporative air cooling is a natural, age-old practice. Winspeed only builds climate-friendly cooling solutions &mdash; we are contributing to the world going green.</p>
+      <span class="eyebrow" data-cms="green-01">Green Cooling Intro &mdash; with Green Concepts</span>
+      <h2 data-cms="green-02">Air cooling principle</h2>
+      <p data-cms="green-03">Evaporative air cooling is a natural, age-old practice. Winspeed only builds climate-friendly cooling solutions &mdash; we are contributing to the world going green.</p>
     </div>
 
     <div class="gc-principle">
       <div>
-        <p>People living in the desert use various methods of evaporative cooling &mdash; where evaporation of water is used to cool the air &mdash; when temperatures soar. The practice is not new: in the old days, people would often hang water-soaked bed sheets or blankets in windows and doorways and rely on natural wind or fans to pump air through the moist cloth to cool the room.</p>
-        <p>Evaporative air coolers &mdash; a refined concept of the age-old practice &mdash; provide an alternative to refrigerated air conditioning.</p>
-        <p style="margin-top:18px; color:#fff; font-weight:600;">Why does natural evaporation lower temperatures? Evaporation takes place throughout the day &mdash; for example, we perspire in hot weather, and the water vapour produced by sweating takes heat away from our body as it is exposed to air. Whenever dry air passes over water, the water is absorbed by the air. That is why evaporative cooling naturally occurs near waterfalls, rivers, lakes and oceans &mdash; the hotter and drier the air, the greater the water absorption.</p>
+        <p data-cms="green-04">People living in the desert use various methods of evaporative cooling &mdash; where evaporation of water is used to cool the air &mdash; when temperatures soar. The practice is not new: in the old days, people would often hang water-soaked bed sheets or blankets in windows and doorways and rely on natural wind or fans to pump air through the moist cloth to cool the room.</p>
+        <p data-cms="green-05">Evaporative air coolers &mdash; a refined concept of the age-old practice &mdash; provide an alternative to refrigerated air conditioning.</p>
+        <p style="margin-top:18px; color:#fff; font-weight:600;" data-cms="green-06">Why does natural evaporation lower temperatures? Evaporation takes place throughout the day &mdash; for example, we perspire in hot weather, and the water vapour produced by sweating takes heat away from our body as it is exposed to air. Whenever dry air passes over water, the water is absorbed by the air. That is why evaporative cooling naturally occurs near waterfalls, rivers, lakes and oceans &mdash; the hotter and drier the air, the greater the water absorption.</p>
       </div>
-      <img src="image/Gambar7.png" alt="Evaporative cooling diagram">
+      <img src="image/Gambar7.png" alt="Evaporative cooling diagram" data-cms-img="green-07">
     </div>
 
-    <p style="max-width:760px; color:#c3d5e3; font-size:15.5px;">Tomorrow's world needs environment-friendly, energy conserving solutions and products. With increasing global warming and environmental degradation, people around the world recognise that businesses must act responsibly and offer green products to customers. Winspeed enables people across the region to capitalise on eco-friendly, energy-saving air cooling technologies as a serious alternative to harmful and inefficient air conditioners.</p>
+    <p style="max-width:760px; color:#c3d5e3; font-size:15.5px;" data-cms="green-08">Tomorrow's world needs environment-friendly, energy conserving solutions and products. With increasing global warming and environmental degradation, people around the world recognise that businesses must act responsibly and offer green products to customers. Winspeed enables people across the region to capitalise on eco-friendly, energy-saving air cooling technologies as a serious alternative to harmful and inefficient air conditioners.</p>
 
-    <h3 style="color:#fff; font-size:26px; margin-top:56px; margin-bottom:8px;">Air coolers vs. air conditioners</h3>
-    <p style="color:#b9cbdb; font-size:15px; max-width:640px;">Air coolers are green. Let's compare evaporative air coolers with air conditioners to find out what makes them green.</p>
+    <h3 style="color:#fff; font-size:26px; margin-top:56px; margin-bottom:8px;" data-cms="green-09">Air coolers vs. air conditioners</h3>
+    <p style="color:#b9cbdb; font-size:15px; max-width:640px;" data-cms="green-10">Air coolers are green. Let's compare evaporative air coolers with air conditioners to find out what makes them green.</p>
     <div class="gc-compare">
       <div class="gc-card">
         <div class="ic">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="#5cc9e6" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </div>
-        <h4>Energy-efficient</h4>
-        <p>Air coolers consume up to 10 times less energy than ACs. They consume less electricity and can also work in low voltage areas. Monthly electricity bills are significantly lower.</p>
+        <h4 data-cms="green-11">Energy-efficient</h4>
+        <p data-cms="green-12">Air coolers consume up to 10 times less energy than ACs. They consume less electricity and can also work in low voltage areas. Monthly electricity bills are significantly lower.</p>
       </div>
       <div class="gc-card">
         <div class="ic">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#5cc9e6" stroke-width="1.6"/><path d="M12 8v4l3 2" stroke="#5cc9e6" stroke-width="1.6" stroke-linecap="round"/></svg>
         </div>
-        <h4>Low maintenance</h4>
-        <p>Air coolers require low maintenance; you rarely need to summon a mechanic for maintenance or troubleshooting as in the case of ACs.</p>
+        <h4 data-cms="green-13">Low maintenance</h4>
+        <p data-cms="green-14">Air coolers require low maintenance; you rarely need to summon a mechanic for maintenance or troubleshooting as in the case of ACs.</p>
       </div>
       <div class="gc-card">
         <div class="ic">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C8 6 5 9.5 5 13.5A7 7 0 0 0 19 13.5C19 9.5 16 6 12 2z" stroke="#5cc9e6" stroke-width="1.6" stroke-linejoin="round"/></svg>
         </div>
-        <h4>Environmentally friendly</h4>
-        <p>Significant environmental benefits with no harmful CFC emissions and very low power consumption. Air coolers use fresh, clean air and allow windows to stay open for better circulation &mdash; ACs recirculate stale air in a sealed room.</p>
+        <h4 data-cms="green-15">Environmentally friendly</h4>
+        <p data-cms="green-16">Significant environmental benefits with no harmful CFC emissions and very low power consumption. Air coolers use fresh, clean air and allow windows to stay open for better circulation &mdash; ACs recirculate stale air in a sealed room.</p>
       </div>
     </div>
 
-    <h3 style="color:#fff; font-size:26px; margin-top:64px; margin-bottom:24px;">Go green!</h3>
+    <h3 style="color:#fff; font-size:26px; margin-top:64px; margin-bottom:24px;" data-cms="green-17">Go green!</h3>
     <div class="gc-go-green">
       <div class="gg-card">
-        <h4>Power-saving technology</h4>
-        <ul>
+        <h4 data-cms="green-18">Power-saving technology</h4>
+        <ul data-cms-list="green-19">
           <li>We utilise high performance technology and innovation in design to achieve superior performance and dramatically reduce the energy consumed by our products.</li>
           <li>Our energy-efficient products help consumers save money on purchase, as well as day-to-day maintenance.</li>
         </ul>
       </div>
       <div class="gg-card">
-        <h4>Simplicity in design</h4>
-        <ul>
+        <h4 data-cms="green-20">Simplicity in design</h4>
+        <ul data-cms-list="green-21">
           <li>Our sleek models eliminate the bulk and noise that characterise conventional coolers.</li>
           <li>They are more reliable and durable than conventional air coolers, extending the product's lifespan.</li>
           <li>Simplicity of design translates into a reliable, hassle-free air cooler that is easy to fix without compromising on style.</li>
         </ul>
       </div>
       <div class="gg-card">
-        <h4>Carbon footprint reduction</h4>
-        <ul>
+        <h4 data-cms="green-22">Carbon footprint reduction</h4>
+        <ul data-cms-list="green-23">
           <li>Winspeed is conscious about reducing carbon footprint in our offices.</li>
           <li>We employ rigorous recycling practices in our offices and ensure that only essential documents are printed to conserve paper.</li>
         </ul>
@@ -757,12 +762,12 @@
 </section>
 
 <!-- ============================= PRODUCTS ============================= -->
-<section class="section-pad" id="products">
+<section class="section-pad" id="products" data-cms-section="products">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Our Product Range</span>
-      <h2>Engineered for factory-scale cooling</h2>
-      <p>Explore Winspeed's product categories &mdash; from industrial ventilation and evaporative cooling to natural skylights and solar lighting.</p>
+      <span class="eyebrow" data-cms="products-01">Our Product Range</span>
+      <h2 data-cms="products-02">Engineered for factory-scale cooling</h2>
+      <p data-cms="products-03">Explore Winspeed's product categories &mdash; from industrial ventilation and evaporative cooling to natural skylights and solar lighting.</p>
     </div>
 
     <div class="tabs-bar" id="tabsBar">
@@ -857,7 +862,7 @@
               <tr><td>Diameter</td><td>18ft / 5.5M</td></tr>
               <tr><td>Blade </td><td>6</td></tr>
               <tr><td>Power Supply</td><td>1P220V/3P380V</td></tr>
-              <tr><td>Power (KW)</td><td>1.5/td></tr>
+              <tr><td>Power (KW)</td><td>1.5</td></tr>
               <tr><td>Max Speed (RPM)</td><td>57</td></tr>
               <tr><td>Air Volume(m3/min)</td><td>12,200</td></tr>
               <tr><td>Weight (KG)</td><td>121</td></tr>
@@ -939,10 +944,10 @@
               <tr><td>Power Consumtion</td><td>290 W @ 3 speed</td></tr>
               <tr><td>Capacity</td><td>3000 - 6000 M3/Hrs</td></tr>
               <tr><td>Noise</td><td>52/58/63DB</td></tr>
-              <tr><td>Suitable Area</Area>a</td><td>30-50 M2</td></tr>
+              <tr><td>Suitable Area</td><td>30-50 M2</td></tr>
               <tr><td>Water Consumtion</td><td>4-6 L/Hrs</td></tr>
               <tr><td>Water Dispenser</td><td>60 Liters</td></tr>
-              <tr><td>Weight</Area>a</td><td>35Kg</td></tr>
+              <tr><td>Weight</td><td>35Kg</td></tr>
               <tr><td>Dimension (LxWxH)</td><td>860 x 500 x 1400mm</td></tr>
             </table>            
             <a href="#contact" class="card-cta">Request specifications <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -995,15 +1000,15 @@
       <p class="cat-intro">General Trading / Import &amp; Export.</p>
       <div class="trading-panel">
         <div>
-          <h3>Winspeed Trading (M) Sdn. Bhd.</h3>
-          <p>Winspeed's Malaysia entity operates under the registered name Winspeed Trading (M) Sdn. Bhd. (Co. Reg: 985896-A), supporting the group's engineering and equipment supply activities across the region.</p>
-          <div class="tags">
+          <h3 data-cms="products-04">Winspeed Trading (M) Sdn. Bhd.</h3>
+          <p data-cms="products-05">Winspeed's Malaysia entity operates under the registered name Winspeed Trading (M) Sdn. Bhd. (Co. Reg: 985896-A), supporting the group's engineering and equipment supply activities across the region.</p>
+          <div class="tags" data-cms-list="products-06">
             <span>Malaysia</span><span>Indonesia</span><span>Vietnam</span><span>Cambodia</span><span>Haiti</span>
           </div>
         </div>
         <div>
-          <p style="color:#c3d5e3;">For import, export or general trading enquiries related to Winspeed's cooling, ventilation and skylight equipment, please reach out to the office nearest you.</p>
-          <a href="#contact" class="btn btn-red" style="margin-top:8px;">Contact our team</a>
+          <p style="color:#c3d5e3;" data-cms="products-07">For import, export or general trading enquiries related to Winspeed's cooling, ventilation and skylight equipment, please reach out to the office nearest you.</p>
+          <a href="#contact" class="btn btn-red" style="margin-top:8px;" data-cms="products-08">Contact our team</a>
         </div>
       </div>
     </div>
@@ -1011,19 +1016,19 @@
 </section>
 
 <!-- ============================= CERTIFIED BRANDS ============================= -->
-<section class="section-pad bg-gray" id="certified-brands">
+<section class="section-pad bg-gray" id="certified-brands" data-cms-section="brands">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Certified Brands</span>
-      <h2>Certified factories using Winspeed</h2>
-      <p>Certified factories that use Winspeed directly, and OEM partner factories that use Winspeed systems on their behalf. Winspeed always creates a better working environment for the workers.</p>
+      <span class="eyebrow" data-cms="brands-01">Certified Brands</span>
+      <h2 data-cms="brands-02">Certified factories using Winspeed</h2>
+      <p data-cms="brands-03">Certified factories that use Winspeed directly, and OEM partner factories that use Winspeed systems on their behalf. Winspeed always creates a better working environment for the workers.</p>
     </div>
 
-    <h4 style="font-size:15px; color:var(--navy-900); margin-bottom:20px;">Factories installed by Winspeed Engineering</h4>
+    <h4 style="font-size:15px; color:var(--navy-900); margin-bottom:20px;" data-cms="brands-04">Factories installed by Winspeed Engineering</h4>
     <div class="factory-cols">
       <div class="factory-col">
-        <h4>Vietnam &amp; Cambodia</h4>
-        <ul>
+        <h4 data-cms="brands-05">Vietnam &amp; Cambodia</h4>
+        <ul data-cms-list="brands-06">
           <li>VN: F1, F2, F3, F4, F5</li>
           <li>Cambodia: A, B, C</li>
           <li>EIN VINA: 1, 2, 3, Wash</li>
@@ -1036,22 +1041,22 @@
         </ul>
       </div>
       <div class="factory-col">
-        <h4>Hansae Group</h4>
-        <ul>
+        <h4 data-cms="brands-07">Hansae Group</h4>
+        <ul data-cms-list="brands-08">
 
           <li>Hansae KBN: F1,2,3,5,6</li>
           <li>Hansae Majalengka: F3,5,6,7</li>
         </ul>
-        <h4 style="margin-top:22px;">Other Groups</h4>
-        <ul>
+        <h4 style="margin-top:22px;" data-cms="brands-09">Other Groups</h4>
+        <ul data-cms-list="brands-10">
           <li>Worldon Vietnam (Shenzhou International)</li>
           <li>Sintex Intl &mdash; ESP: A1,A2,B1,B2,C1,C2, Sample</li>
           <li>Sprinta, Sixplus, Sportex, Splendor...</li>
         </ul>
       </div>
       <div class="factory-col">
-        <h4>Indonesia</h4>
-        <ul>
+        <h4 data-cms="brands-11">Indonesia</h4>
+        <ul data-cms-list="brands-12">
           <li>PT Poongin Indonesia</li>
           <li>PT Torabika Eka Semesta - Mayora Group </li>
           <li>PT Pura Barutama - Kudus</li>
@@ -1065,13 +1070,13 @@
           <li>PT Sariguna Primatirta Tbk</li>
           <li>Cafe Bajawa Flores NTT - Jakarta Tangerang Depok Bogor</li>
         </ul>
-        <p style="margin-top:16px; font-size:13px; color:var(--gray-500); font-style:italic;">...and a few hundred more factories across the region.</p>
+        <p style="margin-top:16px; font-size:13px; color:var(--gray-500); font-style:italic;" data-cms="brands-13">...and a few hundred more factories across the region.</p>
       </div>
     </div>
 
     <div class="brand-block">
-      <h4>Mass Retailer's Brands</h4>
-      <div class="brand-logo-grid">
+      <h4 data-cms="brands-14">Mass Retailer's Brands</h4>
+      <div class="brand-logo-grid" id="retailGrid">
         <div class="blogo"><img src="imgcustomer/gmbr1.png" alt="Tesco"></div>
         <div class="blogo"><img src="imgcustomer/kohl.png" alt="Kohl's"></div>
         <div class="blogo"><img src="imgcustomer/kirkland.jpg" alt="Kirkland"></div>
@@ -1082,59 +1087,59 @@
     </div>
 
     <div class="brand-block">
-      <h4>Speciality Brands</h4>
+      <h4 data-cms="brands-15">Speciality Brands</h4>
       <div class="brand-logo-grid" id="specialityGrid">
         <!-- injected via JS -->
       </div>
     </div>
 
-    <p class="trademark-note">*** The above brands are/may be registered trademarks of their respective owners.</p>
+    <p class="trademark-note" data-cms="brands-16">*** The above brands are/may be registered trademarks of their respective owners.</p>
   </div>
 </section>
 
 <!-- ============================= ENGINEERING ============================= -->
-<section class="section-pad" id="engineering">
+<section class="section-pad" id="engineering" data-cms-section="engineering">
   <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Engineering Portfolio</span>
-      <h2>Large-scale engineering projects</h2>
-      <p>Winspeed's engineering track record includes LEED-certified factory projects and one of the largest garment-factory installations in Vietnam.</p>
+      <span class="eyebrow" data-cms="engineering-01">Engineering Portfolio</span>
+      <h2 data-cms="engineering-02">Large-scale engineering projects</h2>
+      <p data-cms="engineering-03">Winspeed's engineering track record includes LEED-certified factory projects and one of the largest garment-factory installations in Vietnam.</p>
     </div>
 
     <div class="case-study">
-      <img src="image/LEED Platinum Project.png" alt="LEED Platinum project">
+      <img src="image/LEED Platinum Project.png" alt="LEED Platinum project" data-cms-img="engineering-04">
       <div>
-        <span class="case-badge">LEED Platinum &middot; 2015</span>
-        <h3>We sincerely congratulate Fashion Garments Ltd. (Exp) who won Platinum status in LEED 2015.</h3>
-        <p>We are very proud to be one of the suppliers &amp; partners in this project!</p>
-        <a href="http://www.usgbc.org/projects/fgl-tan-phu-expansion" target="_blank" rel="noopener" class="case-link">Read more on USGBC.org</a>
+        <span class="case-badge" data-cms="engineering-05">LEED Platinum &middot; 2015</span>
+        <h3 data-cms="engineering-06">We sincerely congratulate Fashion Garments Ltd. (Exp) who won Platinum status in LEED 2015.</h3>
+        <p data-cms="engineering-07">We are very proud to be one of the suppliers &amp; partners in this project!</p>
+        <a href="http://www.usgbc.org/projects/fgl-tan-phu-expansion" target="_blank" rel="noopener" class="case-link" data-cms="engineering-08">Read more on USGBC.org</a>
       </div>
     </div>
 
     <div class="case-study">
       <div>
-        <span class="case-badge">LEED Gold &middot; 2012</span>
-        <h3>In 2012, Fashion Garments Ltd. (First Factory) won Gold status in LEED 2012.</h3>
-        <p>We are very proud to be one of the suppliers &amp; partners in this project!</p>
-        <a href="http://www.usgbc.org/projects/fgl-tan-phu" target="_blank" rel="noopener" class="case-link">Read more on USGBC.org</a>
+        <span class="case-badge" data-cms="engineering-09">LEED Gold &middot; 2012</span>
+        <h3 data-cms="engineering-10">In 2012, Fashion Garments Ltd. (First Factory) won Gold status in LEED 2012.</h3>
+        <p data-cms="engineering-11">We are very proud to be one of the suppliers &amp; partners in this project!</p>
+        <a href="http://www.usgbc.org/projects/fgl-tan-phu" target="_blank" rel="noopener" class="case-link" data-cms="engineering-12">Read more on USGBC.org</a>
       </div>
-      <img src="image/LEED gold projet.png" alt="LEED Gold project">
+      <img src="image/LEED gold projet.png" alt="LEED Gold project" data-cms-img="engineering-13">
     </div>
 
     <div class="case-study">
-      <img src="image/Worldon Vietnam project.png" alt="Worldon Vietnam project">
+      <img src="image/Worldon Vietnam project.png" alt="Worldon Vietnam project" data-cms-img="engineering-14">
       <div>
-        <span class="case-badge">Green Concepts</span>
-        <h3>One of the largest garment factory projects in Vietnam &mdash; 2015</h3>
-        <ul class="cs-meta">
+        <span class="case-badge" data-cms="engineering-15">Green Concepts</span>
+        <h3 data-cms="engineering-16">One of the largest garment factory projects in Vietnam &mdash; 2015</h3>
+        <ul class="cs-meta" data-cms-list="engineering-17">
           <li>Worldon Vietnam Co., Ltd. (Shenzhou International Group)</li>
           <li>Shenzhou Group is the largest supplier of Adidas, Nike and Uniqlo.</li>
           <li>Dimension: 45 hectares</li>
         </ul></div>
     </div>
 
-    <h3 style="font-size:24px; color:var(--navy-900); margin-top:60px;">Sunoptics Vietnam engineering portfolio</h3>
-    <div class="eng-gallery">
+    <h3 style="font-size:24px; color:var(--navy-900); margin-top:60px;" data-cms="engineering-18">Sunoptics Vietnam engineering portfolio</h3>
+    <div class="eng-gallery" id="engGallery">
       <img src="image/imgproject1.png" alt="Sunoptics Vietnam project 1">
       <img src="image/imgproject2.png" alt="Sunoptics Vietnam project 2">
       <img src="image/imgproject3.png" alt="Sunoptics Vietnam project 3">
@@ -1148,19 +1153,19 @@
 </section>
 
 <!-- ============================= CONTACT ============================= -->
-<section class="section-pad bg-gray" id="contact">
+<section class="section-pad bg-gray" id="contact" data-cms-section="contact">
   <div class="wrap">
     <div class="section-head" style="margin-left:auto; margin-right:auto; text-align:center;">
-      <span class="eyebrow">Get In Touch</span>
-      <h2>Contact us now!</h2>
-      <p style="margin-left:auto; margin-right:auto;">Ready for some cooling time? Write to us or give us a call &mdash; we're always happy to provide a free consultation and help with any questions.</p>
+      <span class="eyebrow" data-cms="contact-01">Get In Touch</span>
+      <h2 data-cms="contact-02">Contact us now!</h2>
+      <p style="margin-left:auto; margin-right:auto;" data-cms="contact-03">Ready for some cooling time? Write to us or give us a call &mdash; we're always happy to provide a free consultation and help with any questions.</p>
     </div>
 
     <div class="contact-grid">
       <div class="office-card">
-        <div class="flagline">MAIN OFFICE &mdash; MALAYSIA</div>
-        <h3>Winspeed Trading (M) Sdn. Bhd.</h3>
-        <div class="addr">
+        <div class="flagline" data-cms="contact-04">MAIN OFFICE &mdash; MALAYSIA</div>
+        <h3 data-cms="contact-05">Winspeed Trading (M) Sdn. Bhd.</h3>
+        <div class="addr" data-cms="contact-06">
           Co. Reg: 985896-A<br>
           No 5 Jalan Sutere Indah 4, Taman Sutera Indah,<br>
           Kluang 86000, Johor, Malaysia<br><br>
@@ -1168,16 +1173,16 @@
         </div>
         <div class="people">
           <div class="person">
-            <div class="pname">Ms. Ally</div>
-            <a href="mailto:ally@1winspeed.com">ally@1winspeed.com</a>
+            <div class="pname" data-cms="contact-07">Ms. Ally</div>
+            <a href="mailto:ally@1winspeed.com" data-cms="contact-08">ally@1winspeed.com</a>
           </div>
         </div>
       </div>
 
       <div class="office-card">
-        <div class="flagline">VIETNAM</div>
-        <h3>Dai Tien Thanh Mfg. Co., Ltd.</h3>
-        <div class="addr">
+        <div class="flagline" data-cms="contact-09">VIETNAM</div>
+        <h3 data-cms="contact-10">Dai Tien Thanh Mfg. Co., Ltd.</h3>
+        <div class="addr" data-cms="contact-11">
           C&ocirc;ng Ty TNHH SX-TM-DV &Ecirc;ại Ti&ecirc;n Th&agrave;nh<br>
           (Winspeed Vietnam / Sunoptics Vietnam)<br>
           29/6 Khu Pho 2, P. Trung My Tay,<br>
@@ -1186,38 +1191,38 @@
         </div>
         <div class="people">
           <div class="person">
-            <div class="pname">Mr. Tee JH</div>
-            <div class="prole">Vietnam Chief Representative</div>
-            <a href="tel:+840909699718">Direct: +84 909 699 718</a>
-            <a href="mailto:tee@1winspeed.com">tee@1winspeed.com</a>
+            <div class="pname" data-cms="contact-12">Mr. Tee JH</div>
+            <div class="prole" data-cms="contact-13">Vietnam Chief Representative</div>
+            <a href="tel:+840909699718" data-cms="contact-14">Direct: +84 909 699 718</a>
+            <a href="mailto:tee@1winspeed.com" data-cms="contact-15">tee@1winspeed.com</a>
           </div>
           <div class="person">
-            <div class="pname">Mr. Nguy&ecirc;n B&igrave;nh Y&ecirc;n</div>
-            <div class="prole">Vietnam Office Manager</div>
-            <a href="tel:+840903999718">Direct: +84 903 999 718</a>
-            <a href="mailto:byen@1winspeed.com">byen@1winspeed.com</a>
+            <div class="pname" data-cms="contact-16">Mr. Nguy&ecirc;n B&igrave;nh Y&ecirc;n</div>
+            <div class="prole" data-cms="contact-17">Vietnam Office Manager</div>
+            <a href="tel:+840903999718" data-cms="contact-18">Direct: +84 903 999 718</a>
+            <a href="mailto:byen@1winspeed.com" data-cms="contact-19">byen@1winspeed.com</a>
           </div>
         </div>
-        <a class="maplink" target="_blank" rel="noopener" href="https://maps.app.goo.gl/C3hF4GejVtjQzVyW7">View on Google Maps &rarr;</a>
+        <a class="maplink" target="_blank" rel="noopener" href="https://maps.app.goo.gl/C3hF4GejVtjQzVyW7" data-cms="contact-20">View on Google Maps &rarr;</a>
       </div>
 
       <div class="office-card">
-        <div class="flagline">INDONESIA</div>
-        <h3>PT. Winspeed Indonesia</h3>
-        <div class="addr">
+        <div class="flagline" data-cms="contact-21">INDONESIA</div>
+        <h3 data-cms="contact-22">PT. Winspeed Indonesia</h3>
+        <div class="addr" data-cms="contact-23">
           JL. RE. Martadinata, Komp Rukan Permata Ancol,
           Blok N-8, Jakarta 14420, Indonesia<br><br>
           Tel / Fax: +62 (021) 645 5358
         </div>
         <div class="people">
           <div class="person">
-            <div class="pname">Mr. Lee Sun-Kiong (Akiong)</div>
-            <div class="prole">Indonesia Chief Representative</div>
-            <a href="tel:+628197502728">+62 819 750 2728</a>
-            <a href="mailto:akiong@1winspeed.com">akiong@1winspeed.com</a>
+            <div class="pname" data-cms="contact-24">Mr. Lee Sun-Kiong (Akiong)</div>
+            <div class="prole" data-cms="contact-25">Indonesia Chief Representative</div>
+            <a href="tel:+628197502728" data-cms="contact-26">+62 819 750 2728</a>
+            <a href="mailto:akiong@1winspeed.com" data-cms="contact-27">akiong@1winspeed.com</a>
           </div>
         </div>
-        <a class="maplink" target="_blank" rel="noopener" href="https://maps.app.goo.gl/8Jjt5rraBufY6hiG9">View on Google Maps &rarr;</a>
+        <a class="maplink" target="_blank" rel="noopener" href="https://maps.app.goo.gl/8Jjt5rraBufY6hiG9" data-cms="contact-28">View on Google Maps &rarr;</a>
       </div>
     </div>
 
@@ -1229,63 +1234,65 @@
 </section>
 
 <!-- ============================= FOOTER ============================= -->
-<footer>
+<footer data-cms-section="footer">
   <div class="wrap">
     <div class="footer-grid">
       <div>
         <div class="footer-logo">
-          <img src="image/logo_winspeed.png " alt="Winspeed logo">
+          <img src="image/logo_winspeed.png " alt="Winspeed logo" data-cms-img="footer-01">
         </div>
-        <p>Water Cooling System &amp; Natural Skylights.<br>Welcome to Cooler &amp; Greener World!</p>
+        <p data-cms="footer-02">Water Cooling System &amp; Natural Skylights.<br>Welcome to Cooler &amp; Greener World!</p>
       </div>
       <div class="footer-col">
-        <h5>Navigate</h5>
+        <h5 data-cms="footer-03">Navigate</h5>
         <ul>
-          <li><a href="#home">Home</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#green-cooling">Green Cooling</a></li>
-          <li><a href="#products">Products</a></li>
-          <li><a href="#certified-brands">Certified Brands</a></li>
-          <li><a href="#engineering">Engineering</a></li>
-          <li><a href="#contact">Contact</a></li>
+          <li><a href="#home" data-cms="footer-04">Home</a></li>
+          <li><a href="#about" data-cms="footer-05">About</a></li>
+          <li><a href="#green-cooling" data-cms="footer-06">Green Cooling</a></li>
+          <li><a href="#products" data-cms="footer-07">Products</a></li>
+          <li><a href="#certified-brands" data-cms="footer-08">Certified Brands</a></li>
+          <li><a href="#engineering" data-cms="footer-09">Engineering</a></li>
+          <li><a href="#contact" data-cms="footer-10">Contact</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h5>Products</h5>
+        <h5 data-cms="footer-11">Products</h5>
         <ul>
-          <li><a href="#products">Factory Ventilation</a></li>
-          <li><a href="#products">Evaporative Air Cooling</a></li>
-          <li><a href="#products">Natural Prismatic Skylights</a></li>
-          <li><a href="#products">LED Solar Lighting</a></li>
-          <li><a href="#products">General Trading</a></li>
+          <li><a href="#products" data-cms="footer-12">Factory Ventilation</a></li>
+          <li><a href="#products" data-cms="footer-13">Evaporative Air Cooling</a></li>
+          <li><a href="#products" data-cms="footer-14">Natural Prismatic Skylights</a></li>
+          <li><a href="#products" data-cms="footer-15">LED Solar Lighting</a></li>
+          <li><a href="#products" data-cms="footer-16">General Trading</a></li>
         </ul>
       </div>
       <div class="footer-col">
-        <h5>Contact</h5>
+        <h5 data-cms="footer-17">Contact</h5>
         <ul>
-          <li><a href="mailto:ally@1winspeed.com">ally@1winspeed.com</a></li>
-          <li><a href="mailto:tee@1winspeed.com">tee@1winspeed.com</a></li>
-          <li><a href="mailto:akiong@1winspeed.com">akiong@1winspeed.com</a></li>
-          <li><a href="tel:+60777288888">+60 (07) 772 8888</a></li>
+          <li><a href="mailto:ally@1winspeed.com" data-cms="footer-18">ally@1winspeed.com</a></li>
+          <li><a href="mailto:tee@1winspeed.com" data-cms="footer-19">tee@1winspeed.com</a></li>
+          <li><a href="mailto:akiong@1winspeed.com" data-cms="footer-20">akiong@1winspeed.com</a></li>
+          <li><a href="tel:+60777288888" data-cms="footer-21">+60 (07) 772 8888</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>Copyright &copy; 2017 Winspeed Engineering Works. All rights reserved. Copyright &amp; Tradename of WINSPEED TRADING (M) SDN. BHD.</span>
-      <span>All other registered trademarks are properties of their respective owners.</span>
+      <span data-cms="footer-22">Copyright &copy; 2017 Winspeed Engineering Works. All rights reserved. Copyright &amp; Tradename of WINSPEED TRADING (M) SDN. BHD.</span>
+      <span data-cms="footer-23">All other registered trademarks are properties of their respective owners.</span>
     </div>
   </div>
 </footer>
 
 <script>
   // ---- Tabs ----
-  document.querySelectorAll('.tab-btn').forEach(btn=>{
-    btn.addEventListener('click', ()=>{
-      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelector('.tab-panel[data-panel="'+btn.dataset.tab+'"]').classList.add('active');
-    });
+  // (delegated, so it also works for categories added from the admin panel)
+  document.getElementById('tabsBar').addEventListener('click', e=>{
+    const btn = e.target.closest('.tab-btn');
+    if(!btn) return;
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = document.querySelector('.tab-panel[data-panel="'+btn.dataset.tab+'"]');
+    if(panel) panel.classList.add('active');
   });
 
   // ---- Marquee brand logos (seamless loop: render twice) ----
