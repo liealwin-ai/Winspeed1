@@ -131,6 +131,14 @@
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:0 14px;}
   .spec-row{display:grid; grid-template-columns:1fr 1.4fr auto auto auto; gap:6px; margin-bottom:6px;}
   .spec-row input, .spec-row textarea{padding:7px 9px; min-height:36px;}
+  .media-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:10px;}
+  .media-tile{position:relative; border:1px solid var(--gray-200); border-radius:var(--r); overflow:hidden; background:var(--gray-100);}
+  .media-tile img, .media-tile video{display:block; width:100%; height:100px; object-fit:contain; background:var(--gray-100);}
+  .media-tile .mmain{position:absolute; top:6px; left:6px; background:var(--red-600); color:#fff; font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px;}
+  .media-tile .mtype{position:absolute; top:6px; right:6px; background:rgba(7,27,46,.8); color:#fff; font-size:11px; font-weight:700; padding:2px 7px; border-radius:10px;}
+  .media-tile .macts{display:flex; gap:4px; padding:6px; background:#fff; border-top:1px solid var(--gray-200); align-items:center;}
+  .media-tile .macts .icon-btn{width:26px; height:26px;}
+  .media-tile .macts .btn-sm{padding:3px 6px; font-size:11.5px;}
   .check{display:flex; align-items:center; gap:8px; margin-top:16px; font-weight:600;}
 
   .toast{position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; border-radius:var(--r); z-index:60; font-weight:600; box-shadow:0 10px 30px rgba(0,0,0,.25);}
@@ -242,6 +250,7 @@
     });
   }
   function toast(msg, isErr) {
+    $$(".toast").forEach(function (old) { old.remove(); });
     var t = document.createElement("div");
     t.className = "toast" + (isErr ? " err" : "");
     t.textContent = msg;
@@ -318,6 +327,26 @@
       inp.onchange = function () { resolve(inp.files && inp.files[0]); };
       inp.click();
     });
+  }
+  var VIDEO_MAX = 50 * 1024 * 1024;
+  function pickFiles(accept) {
+    return new Promise(function (resolve) {
+      var inp = document.createElement("input");
+      inp.type = "file"; inp.multiple = true; inp.accept = accept;
+      inp.onchange = function () { resolve(Array.prototype.slice.call(inp.files || [])); };
+      inp.click();
+    });
+  }
+  async function uploadOne(file) {
+    var isVideo = /^video\//.test(file.type);
+    if (!isVideo) file = await shrink(file);
+    if (isVideo && file.size > VIDEO_MAX) throw new Error('"' + file.name + '" terlalu besar (' + (file.size / 1048576).toFixed(0) + ' MB). Maks. 50 MB per video.');
+    if (!isVideo && file.size > 5 * 1024 * 1024) throw new Error('"' + file.name + '" terlalu besar (maks. 5 MB per gambar).');
+    var ext = (file.name.split(".").pop() || (isVideo ? "mp4" : "jpg")).toLowerCase();
+    var name = "uploads/" + Date.now() + "-" + Math.random().toString(36).slice(2, 6) + "-" + slugify(file.name.replace(/\.\w+$/, "")) + "." + ext;
+    var r = await sb.storage.from(CFG.bucket).upload(name, file, { cacheControl: "31536000", upsert: false, contentType: file.type || (isVideo ? "video/mp4" : "image/jpeg") });
+    if (r.error) throw new Error('"' + file.name + '": ' + errMsg(r.error));
+    return { type: isVideo ? "video" : "image", url: sb.storage.from(CFG.bucket).getPublicUrl(name).data.publicUrl };
   }
   async function uploadImage() {
     var file = await pickImage();
@@ -618,8 +647,8 @@
         return '<button class="chip' + (c.slug === activeCat ? " active" : "") + '" data-cat="' + esc(c.slug) + '">' + esc(c.label) + " (" + n + ")</button>";
       }).join("") + '</div><span class="spacer"></span><button class="btn btn-primary" id="addProd"' + (cats.length ? "" : " disabled") + '>+ Tambah produk</button></div>' +
       (list.length ? list.map(function (p, i) {
-        return '<div class="row' + (p.visible ? "" : " hidden-item") + '"><div class="thumb sm" style="background-image:url(\'' + esc(imgUrl(p.image_url)) + '\')"></div>' +
-          '<div class="info"><b>' + esc(p.title) + '</b><small>' + esc(htmlToText(p.kicker)) + " · " + (p.specs || []).length + " spesifikasi</small> " +
+        return '<div class="row' + (p.visible ? "" : " hidden-item") + '"><div class="thumb sm" style="background-image:url(\'' + esc(imgUrl(p.image_url || ((p.media || [])[0] || {}).url)) + '\')"></div>' +
+          '<div class="info"><b>' + esc(p.title) + '</b><small>' + esc(htmlToText(p.kicker)) + " · " + mediaCount(p) + " · " + (p.specs || []).length + " spesifikasi</small> " +
           (p.visible ? "" : '<span class="badge off">Disembunyikan</span>') + "</div>" +
           '<button class="btn icon-btn" data-up="' + i + '" title="Naikkan"' + (i ? "" : " disabled") + ">&uarr;</button>" +
           '<button class="btn icon-btn" data-down="' + i + '" title="Turunkan"' + (i < list.length - 1 ? "" : " disabled") + ">&darr;</button>" +
@@ -652,12 +681,18 @@
     $$("[data-down]").forEach(function (b) { b.onclick = function () { reorder(+b.dataset.down, 1); }; });
   }
 
+  function mediaCount(p) {
+    var m = (p.media && p.media.length) ? p.media : (p.image_url ? [{ type: "image" }] : []);
+    var im = m.filter(function (x) { return x.type !== "video"; }).length, vd = m.length - im;
+    return im + " gambar" + (vd ? ", " + vd + " video" : "");
+  }
   function closeDrawer() { $("#drawerHost").innerHTML = ""; }
   function productDrawer(p) {
     var isNew = !p;
     p = p || { category_slug: activeCat, kicker: "WINSPEED®", title: "", image_url: "", descriptions: "", note: "", specs: [], video_url: "", cta_label: "Request this product", layout: "card", visible: true };
     var specs = (p.specs || []).map(function (s) { return [s[0], htmlToText(String(s[1]).replace(/<br\s*\/?>/gi, "\n"))]; });
-    var image = p.image_url;
+    var media = (p.media && p.media.length) ? p.media.map(function (m) { return { type: m.type, url: m.url }; })
+      : (p.image_url ? [{ type: "image", url: p.image_url }] : []);
 
     $("#drawerHost").innerHTML = '<div class="overlay"></div><div class="drawer"><header><h3>' + (isNew ? "Tambah produk" : "Ubah produk") +
       '</h3><button class="btn btn-ghost icon-btn" data-close>&times;</button></header><div class="content">' +
@@ -665,9 +700,10 @@
         return '<option value="' + esc(c.slug) + '"' + (c.slug === p.category_slug ? " selected" : "") + ">" + esc(c.label) + "</option>";
       }).join("") + '</select></div><div><label class="f">Label kecil di atas judul</label><input type="text" id="pKicker" value="' + esc(htmlToText(p.kicker)) + '"></div></div>' +
       '<label class="f">Nama produk *</label><input type="text" id="pTitle" value="' + esc(p.title) + '">' +
-      '<label class="f">Gambar</label><div class="img-field"><div class="thumb" id="pThumb" style="background-image:url(\'' + esc(imgUrl(image)) + '\')"></div>' +
-      '<div><button class="btn" id="pUpload">Unggah gambar…</button> <button class="btn btn-ghost btn-danger" id="pNoImg">Tanpa gambar</button>' +
-      '<div class="hint">PNG/JPG/WebP. Foto besar otomatis diperkecil.</div></div></div>' +
+      '<label class="f">Gambar &amp; video</label><div class="media-grid" id="pMedia"></div>' +
+      '<button class="btn" id="pAddMedia">+ Tambah gambar / video</button>' +
+      '<div class="hint">Bisa pilih beberapa file sekaligus. Item pertama = <b>utama</b> (tampil pertama). Gambar maks. 5 MB (foto besar otomatis diperkecil). ' +
+      'Video MP4/WebM/MOV maks. 50 MB, disarankan pendek (10–30 detik) agar website tetap ringan.</div>' +
       '<label class="f">Deskripsi</label><textarea id="pDesc" rows="6">' + esc(htmlToText(p.descriptions.replace(/<br\s*\/?>/gi, "\n"))) + '</textarea>' +
       '<div class="hint">Kosongkan satu baris untuk membuat paragraf baru.</div>' +
       '<label class="f">Kotak catatan (opsional)</label><input type="text" id="pNote" value="' + esc(htmlToText(p.note)) + '">' +
@@ -694,14 +730,41 @@
       $$("[data-sd]").forEach(function (b) { b.onclick = function () { var i = +b.dataset.sd; specs.splice(i + 1, 0, specs.splice(i, 1)[0]); renderSpecs(); }; });
     }
     renderSpecs();
+
+    function renderMedia() {
+      $("#pMedia").innerHTML = media.length ? media.map(function (m, i) {
+        var prev = m.type === "video"
+          ? '<video src="' + esc(m.url) + '#t=0.5" muted playsinline preload="metadata"></video><span class="mtype">&#9654; Video</span>'
+          : '<img src="' + esc(m.url) + '" alt="">';
+        return '<div class="media-tile">' + prev + (i === 0 ? '<span class="mmain">Utama</span>' : "") +
+          '<div class="macts">' +
+          '<button class="btn icon-btn" data-ml="' + i + '" title="Geser ke kiri"' + (i ? "" : " disabled") + '>&larr;</button>' +
+          '<button class="btn icon-btn" data-mr="' + i + '" title="Geser ke kanan"' + (i < media.length - 1 ? "" : " disabled") + '>&rarr;</button>' +
+          (i ? '<button class="btn btn-sm" data-mm="' + i + '" title="Jadikan utama">&#9733; Utama</button>' : "") +
+          '<span style="flex:1"></span><button class="btn icon-btn btn-danger" data-mx="' + i + '" title="Hapus">&times;</button></div></div>';
+      }).join("") : '<div class="empty" style="grid-column:1/-1;padding:18px">Belum ada gambar atau video.</div>';
+      $$("[data-ml]").forEach(function (b) { b.onclick = function () { var i = +b.dataset.ml; media.splice(i - 1, 0, media.splice(i, 1)[0]); renderMedia(); }; });
+      $$("[data-mr]").forEach(function (b) { b.onclick = function () { var i = +b.dataset.mr; media.splice(i + 1, 0, media.splice(i, 1)[0]); renderMedia(); }; });
+      $$("[data-mm]").forEach(function (b) { b.onclick = function () { media.unshift(media.splice(+b.dataset.mm, 1)[0]); renderMedia(); }; });
+      $$("[data-mx]").forEach(function (b) { b.onclick = function () { media.splice(+b.dataset.mx, 1); renderMedia(); }; });
+    }
+    renderMedia();
+    $("#pAddMedia").onclick = async function () {
+      var files = await pickFiles("image/png,image/jpeg,image/webp,image/gif,image/avif,video/mp4,video/webm,video/quicktime");
+      if (!files.length) return;
+      var btn = $("#pAddMedia"), save = $("#pSave"); btn.disabled = save.disabled = true;
+      var failed = [];
+      for (var i = 0; i < files.length; i++) {
+        btn.textContent = "Mengunggah " + (i + 1) + "/" + files.length + "…";
+        try { media.push(await uploadOne(files[i])); renderMedia(); }
+        catch (e) { failed.push(e.message); }
+      }
+      btn.disabled = save.disabled = false; btn.textContent = "+ Tambah gambar / video";
+      if (failed.length) toast(failed.join("  •  "), true); else toast(files.length + " file diunggah.");
+    };
     $("#pAddSpec").onclick = function () { specs.push(["", ""]); renderSpecs(); var ins = $$("#pSpecs input"); if (ins.length) ins[ins.length - 1].focus(); };
     $$("[data-close]").forEach(function (b) { b.onclick = closeDrawer; });
     $(".overlay").onclick = function () { if (confirmBox("Tutup tanpa menyimpan?")) closeDrawer(); };
-    $("#pUpload").onclick = async function () {
-      var url = await uploadImage();
-      if (url) { image = url; $("#pThumb").style.backgroundImage = "url('" + imgUrl(url) + "')"; }
-    };
-    $("#pNoImg").onclick = function () { image = ""; $("#pThumb").style.backgroundImage = ""; };
     $("#pSave").onclick = async function () {
       var title = $("#pTitle").value.trim();
       if (!title) { toast("Nama produk wajib diisi.", true); $("#pTitle").focus(); return; }
@@ -710,7 +773,8 @@
         category_slug: cat,
         kicker: textToHtml($("#pKicker").value.trim()),
         title: title,
-        image_url: image || "",
+        media: media,
+        image_url: (media.find(function (m) { return m.type === "image"; }) || { url: "" }).url,
         descriptions: $("#pDesc").value.split(/\n\s*\n/).map(function (d) { return textToHtml(d.trim()).replace(/\n/g, "<br>"); }).filter(Boolean).join("\n\n"),
         note: textToHtml($("#pNote").value.trim()),
         specs: specs.filter(function (s) { return String(s[0]).trim() || String(s[1]).trim(); })
