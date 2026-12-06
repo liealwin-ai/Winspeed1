@@ -89,10 +89,71 @@
   }
 
   /* ---------------- products ---------------- */
+  function mediaBlock(p) {
+    var list = (p.media && p.media.length) ? p.media : (p.image_url ? [{ type: "image", url: p.image_url }] : []);
+    list = list.filter(function (m) { return m && m.url; });
+    if (!list.length) return "";
+    function slide(m, i) {
+      if (m.type === "video") {
+        return '<div class="pm-slide"><video src="' + attr(m.url) + '" muted loop playsinline controls preload="metadata"' +
+          (i === 0 ? " autoplay" : "") + "></video></div>";
+      }
+      return '<div class="pm-slide"><img src="' + attr(m.url) + '" alt="' + esc(p.title) + (list.length > 1 ? " " + (i + 1) : "") + '"' +
+        (i ? ' loading="lazy"' : "") + ' data-zoom></div>';
+    }
+    if (list.length === 1) return '<div class="product-media pm-single">' + slide(list[0], 0) + "</div>";
+    return '<div class="product-media pm-slider" data-i="0"><div class="pm-track">' + list.map(slide).join("") + "</div>" +
+      '<button class="pm-nav pm-prev" aria-label="Sebelumnya">&#8249;</button><button class="pm-nav pm-next" aria-label="Berikutnya">&#8250;</button>' +
+      '<div class="pm-dots">' + list.map(function (m, i) {
+        return '<button class="' + (i ? "" : "active ") + (m.type === "video" ? "is-video" : "") + '" data-go="' + i + '" aria-label="Media ' + (i + 1) + '"></button>';
+      }).join("") + "</div></div>";
+  }
+
+  /* slider + zoom behaviour (delegated, so it works for re-rendered cards) */
+  function goTo(slider, i) {
+    var slides = slider.querySelectorAll(".pm-slide"), n = slides.length;
+    i = (i + n) % n;
+    slider.setAttribute("data-i", i);
+    slider.querySelector(".pm-track").style.transform = "translateX(" + (-100 * i) + "%)";
+    slider.querySelectorAll(".pm-dots button").forEach(function (d, j) { d.classList.toggle("active", j === i); });
+    slides.forEach(function (s, j) {
+      var v = s.querySelector("video");
+      if (!v) return;
+      if (j === i) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else v.pause();
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var nav = t.closest && t.closest(".pm-prev, .pm-next, .pm-dots button");
+    if (nav) {
+      var s = nav.closest(".pm-slider"), cur = +s.getAttribute("data-i") || 0;
+      goTo(s, nav.classList.contains("pm-prev") ? cur - 1 : nav.classList.contains("pm-next") ? cur + 1 : +nav.getAttribute("data-go"));
+      return;
+    }
+    if (t.matches && t.matches(".product-media img[data-zoom]")) openZoom(t.src, t.alt);
+  });
+  var touchX = null;
+  document.addEventListener("touchstart", function (e) {
+    touchX = e.target.closest && e.target.closest(".pm-slider") ? e.touches[0].clientX : null;
+  }, { passive: true });
+  document.addEventListener("touchend", function (e) {
+    if (touchX == null) return;
+    var s = e.target.closest(".pm-slider"), dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (s && Math.abs(dx) > 40) goTo(s, (+s.getAttribute("data-i") || 0) + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  function openZoom(src, alt) {
+    var o = document.createElement("div");
+    o.className = "pm-zoom";
+    o.innerHTML = '<img src="' + attr(src) + '" alt="' + esc(alt) + '"><button aria-label="Tutup">&times;</button>';
+    o.addEventListener("click", function () { o.remove(); });
+    document.addEventListener("keydown", function k(ev) { if (ev.key === "Escape") { o.remove(); document.removeEventListener("keydown", k); } });
+    document.body.appendChild(o);
+  }
+
   function productCard(p) {
     var wide = p.layout === "wide";
-    var media = p.image_url
-      ? '<div class="product-media"><img src="' + attr(p.image_url) + '" alt="' + esc(p.title) + '" loading="lazy"></div>' : "";
+    var media = mediaBlock(p);
     var desc = String(p.descriptions || "").split(/\n\s*\n/).filter(function (d) { return d.trim(); })
       .map(function (d) { return '<p class="desc">' + sanitize(d.trim()).replace(/\n/g, "<br>") + "</p>"; }).join("");
     var note = p.note ? '<div class="note-box">' + sanitize(p.note) + "</div>" : "";
@@ -104,7 +165,7 @@
       return "<tr><td>" + esc(s[0]) + "</td><td>" + sanitize(s[1]) + "</td></tr>";
     }).join("") + "</table>" : "";
     var cta = '<a href="#contact" class="card-cta">' + esc(p.cta_label || "Request this product") + " " + ARROW + "</a>";
-    var style = wide ? ' style="display:grid; grid-template-columns:' + (p.image_url ? "1fr 1.3fr" : "1fr") + ';"' : "";
+    var style = wide ? ' style="display:grid; grid-template-columns:' + (media ? "1fr 1.3fr" : "1fr") + ';"' : "";
     return '<div class="product-card"' + style + ">" + media + '<div class="product-body">' +
       (p.kicker ? '<div class="product-kicker">' + sanitize(p.kicker) + "</div>" : "") +
       "<h3>" + esc(p.title) + "</h3>" + desc + note + video + table + cta + "</div></div>";
